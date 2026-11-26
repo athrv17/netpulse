@@ -8,7 +8,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.1.0] - 2026-11-26
 
 ### Added
-- NetPulse fork of Telemetry Tracker v1.22.40 (MIT). Rebranded API, dashboard, and SDK packages (`@netpulse/core`, `@netpulse/node`); removed hosted-cloud marketing pages, billing, affiliate, and release-mail tooling; new landing page and docs index.
+- Platform foundation: API, dashboard, and SDK packages (`@netpulse/core`, `@netpulse/node`) under the NetPulse name (built on an MIT-licensed base, see README Credits); removed hosted-cloud marketing pages, billing, affiliate, and release-mail tooling; new landing page and docs index.
 - `TELEMETRY_*` -> `NETPULSE_*` environment variable rename with a one-release compatibility shim.
 
 ### Planned

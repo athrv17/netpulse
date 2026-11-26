@@ -2,7 +2,7 @@
 
 Self-hosted network device monitoring. NetPulse polls switches, access points, and servers over SNMP, evaluates alert rules against what it sees, delivers alerts to webhooks, and shows everything on a live multi-tenant dashboard.
 
-> Status: Phase 1 (platform rebrand) is complete. Device monitoring, live updates, horizontal-scale ingestion, and the AI assistant are tracked in the [roadmap](#roadmap) and specified in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
+> Status: Phase 1 (platform foundation) is complete. Device monitoring, live updates, horizontal-scale ingestion, and the AI assistant are tracked in the [roadmap](#roadmap) and specified in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
 
 ## What is in the box
 
@@ -73,7 +73,7 @@ All platform settings use the `NETPULSE_*` prefix (dashboard browser settings us
 
 ## Roadmap
 
-1. **Phase 1 — Rebrand** (done): NetPulse naming, `@netpulse/*` packages, `NETPULSE_*` env, hosted-cloud marketing and billing removed.
+1. **Phase 1 — Platform foundation** (done): multi-tenant API and dashboard, `@netpulse/*` packages, `NETPULSE_*` configuration, hosted-cloud marketing and billing removed.
 2. **Phase 2 — SNMP device monitoring**: `Device` and `DeviceSample` models, lease-based poller, device CRUD, `DEVICE_UNREACHABLE` / `DEVICE_LATENCY` alert conditions, devices dashboard, sample retention.
 3. **Phase 3 — Live updates**: WebSocket endpoint on the API with ticket-based auth; dashboard devices page subscribes instead of polling.
 4. **Phase 4 — Horizontal scale**: Redis Streams ingest with consumer-group writers, Redis pub/sub fan-out across two API instances behind Nginx, k6 load test with 10k simulated devices.
