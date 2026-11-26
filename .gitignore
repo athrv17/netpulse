@@ -1,0 +1,17 @@
+node_modules
+.env
+# pnpm monorepo; ignore npm lockfiles so Next doesn't see multiple roots
+.pnpm-store
+package-lock.json
+**/package-lock.json
+.next
+apps/dashboard/.next
+apps/dashboard/tsconfig.tsbuildinfo
+apps/api/tsconfig.tsbuildinfo
+dist
+!packages/telemetry-core/dist/
+!packages/telemetry-core/dist/**
+!packages/telemetry-next/dist/
+!packages/telemetry-next/dist/**
+apps/api/node_modules
+.pulse-beacon-studio-ref

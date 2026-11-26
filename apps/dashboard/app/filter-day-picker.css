@@ -1,0 +1,48 @@
+/* react-day-picker overrides for filter calendar popover */
+.rdp-root {
+  --rdp-accent-color: var(--accent-color);
+  --rdp-accent-background-color: var(--rdp-accent-background-color);
+  --rdp-range_middle-background-color: var(--rdp-range-middle-background-color);
+  --rdp-range_middle-color: var(--foreground);
+  --rdp-today-color: var(--accent-color);
+}
+
+.rdp-month_caption {
+  color: var(--foreground);
+}
+
+.rdp-weekday {
+  color: var(--muted-foreground);
+}
+
+.rdp-day_button {
+  color: var(--foreground);
+}
+
+.rdp-day_button:hover:not([disabled]):not(.rdp-selected) {
+  background: var(--muted);
+}
+
+.rdp-selected .rdp-day_button {
+  background: var(--rdp-accent-background-color);
+  color: var(--foreground);
+}
+
+.rdp-range_middle .rdp-day_button {
+  background: var(--rdp-range-middle-background-color);
+  color: var(--foreground);
+}
+
+.rdp-chevron {
+  fill: var(--accent-color);
+}
+
+.rdp-disabled .rdp-day_button {
+  color: var(--muted-foreground);
+  opacity: 0.45;
+}
+
+.rdp-outside .rdp-day_button {
+  color: var(--muted-foreground);
+  opacity: 0.55;
+}

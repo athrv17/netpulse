@@ -1,0 +1,1036 @@
+// Implementation order for multi-tenant ingest (see apps/api/src/routes/ingest.ts):
+// 1. Organization  2. Project  3. ApiKey (lifecycle)  4. ingest auth middleware  5. project_id on telemetry rows  6. UsageMonthly metering
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Billing / ownership. Stripe ids optional until billing is wired.
+/// Soft-delete: set `deleted_at` instead of removing rows (telemetry/billing history).
+model Organization {
+  id                   String    @id @default(uuid())
+  name                 String
+  plan_tier            PlanTier    @default(FREE)
+  stripe_customer_id   String?     @unique @map("stripe_customer_id")
+  stripe_subscription_id String? @unique @map("stripe_subscription_id")
+  /// Mirrors Stripe Subscription.status when synced via webhooks (e.g. active, past_due).
+  stripe_subscription_status String? @map("stripe_subscription_status")
+  /// Unix period end from Stripe; for support and dashboard copy.
+  stripe_current_period_end DateTime? @map("stripe_current_period_end")
+  created_at           DateTime    @default(now()) @map("created_at")
+  updated_at           DateTime    @updatedAt @map("updated_at")
+  deleted_at           DateTime?   @map("deleted_at")
+  read_tokens          McpReadToken[]
+  projects             Project[]
+  memberships          OrganizationMembership[]
+  invites              OrganizationInvite[]
+  audit_events         OrganizationAuditEvent[]
+  brief_completed      BriefCompleted[]
+  brief_generation_jobs BriefGenerationJob[]
+  organization_referral OrganizationReferral?
+  affiliate_commissions AffiliateCommission[]
+  affiliate_adjustments AffiliateAdjustment[]
+  user_referral_attribution UserReferral? @relation("UserReferralAttribution")
+
+  @@index([deleted_at])
+}
+
+/// Org-scoped dashboard audit trail (settings / security MVP).
+model OrganizationAuditEvent {
+  id              String       @id @default(uuid())
+  organization_id String       @map("organization_id")
+  organization    Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  actor_user_id   String?      @map("actor_user_id")
+  actor           User?        @relation(fields: [actor_user_id], references: [id], onDelete: SetNull)
+  actor_email     String       @map("actor_email")
+  action          String
+  target          String
+  created_at      DateTime     @default(now()) @map("created_at")
+
+  @@index([organization_id, created_at(sort: Desc), id(sort: Desc)])
+  @@index([actor_user_id])
+}
+
+/// Dashboard user (email + password). Ingest remains API-key only.
+model User {
+  signup_channel String? @db.VarChar(32)
+  first_landing_path String? @db.VarChar(2048)
+  utm_source String? @db.VarChar(100)
+  utm_medium String? @db.VarChar(100)
+  utm_campaign String? @db.VarChar(100)
+  utm_content String? @db.VarChar(100)
+  utm_term String? @db.VarChar(100)
+  referrer_host String? @db.VarChar(253)
+
+  id             String                     @id @default(uuid())
+  email          String                     @unique
+  password_hash  String                     @map("password_hash")
+  display_name   String?                    @map("display_name")
+  avatar_key          String?              @map("avatar_key")
+  avatar_content_type String?              @map("avatar_content_type")
+  avatar_updated_at   DateTime?            @map("avatar_updated_at")
+  notification_preferences Json?            @map("notification_preferences")
+  dashboard_preferences    Json?            @map("dashboard_preferences")
+  labs_preferences         Json?            @map("labs_preferences")
+  created_at     DateTime                   @default(now()) @map("created_at")
+  updated_at     DateTime                   @updatedAt @map("updated_at")
+  read_tokens    McpReadToken[]
+  sessions       UserSession[]
+  memberships    OrganizationMembership[]
+  invites_sent   OrganizationInvite[] @relation("InviteCreatedBy")
+  password_reset_tokens PasswordResetToken[]
+  notification_reads    NotificationRead[]
+  notification_email_logs NotificationEmailLog[]
+  audit_events          OrganizationAuditEvent[]
+  brief_acknowledgements BriefAcknowledgement[]
+  user_referral         UserReferral?
+}
+
+model NotificationRead {
+  user_id          String   @map("user_id")
+  user             User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  notification_id  String   @map("notification_id")
+  read_at          DateTime @default(now()) @map("read_at")
+
+  @@id([user_id, notification_id])
+  @@index([user_id])
+}
+
+/// Per-user watermark for workspace briefs. Advanced only via explicit "Mark as read".
+model BriefAcknowledgement {
+  id                   String   @id @default(uuid())
+  user_id              String   @map("user_id")
+  user                 User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  project_id           String   @map("project_id")
+  project              Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  /// Upper bound of telemetry included in the last acknowledged brief for this project.
+  acknowledged_through DateTime @map("acknowledged_through")
+  created_at           DateTime @default(now()) @map("created_at")
+  updated_at           DateTime @updatedAt @map("updated_at")
+
+  @@unique([user_id, project_id])
+  @@index([user_id])
+  @@index([project_id])
+  @@index([acknowledged_through])
+}
+
+/// Durable AI workspace briefs (async generation). Retention pruned separately from stale display.
+model BriefCompleted {
+  id                      String       @id @default(uuid())
+  organization_id         String       @map("organization_id")
+  organization            Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  content_hash            String       @map("content_hash")
+  presentation_hash       String       @map("presentation_hash")
+  response_schema_version String       @map("response_schema_version")
+  /// Immutable correlation id for this generation; reused across dashboard polls until a new hash.
+  request_id              String       @map("request_id")
+  snapshot_hash           String       @map("snapshot_hash")
+  brief_json              Json         @map("brief_json")
+  completed_at            DateTime     @default(now()) @map("completed_at")
+  expires_at              DateTime     @map("expires_at")
+
+  @@unique([organization_id, content_hash, presentation_hash, response_schema_version])
+  @@index([organization_id, completed_at(sort: Desc)])
+  @@index([expires_at])
+}
+
+enum BriefGenerationJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  EXPIRED
+  FAILED
+}
+
+/// Postgres-backed brief generation queue. No snapshot_json — worker rebuilds from live telemetry.
+model BriefGenerationJob {
+  id                      String                   @id @default(uuid())
+  organization_id         String                   @map("organization_id")
+  organization            Organization             @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  content_hash            String                   @map("content_hash")
+  presentation_hash       String                   @map("presentation_hash")
+  response_schema_version String                   @map("response_schema_version")
+  /// Set once at enqueue; never regenerated.
+  request_id              String                   @map("request_id")
+  /// Snapshot bucket upper bound captured at enqueue for worker hash verification.
+  request_until           DateTime                 @map("request_until")
+  status                  BriefGenerationJobStatus @default(PENDING)
+  attempt_count           Int                      @default(0) @map("attempt_count")
+  lease_owner             String?                  @map("lease_owner")
+  lease_expires_at        DateTime?                @map("lease_expires_at")
+  created_at              DateTime                 @default(now()) @map("created_at")
+  updated_at              DateTime                 @updatedAt @map("updated_at")
+  completed_at            DateTime?                @map("completed_at")
+
+  @@unique([organization_id, content_hash, presentation_hash, response_schema_version])
+  @@index([status, lease_expires_at, created_at])
+  @@index([organization_id, created_at(sort: Desc)])
+}
+
+model NotificationEmailLog {
+  id               String   @id @default(uuid())
+  user_id          String   @map("user_id")
+  user             User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  notification_key String   @map("notification_key")
+  sent_at          DateTime @default(now()) @map("sent_at")
+
+  @@unique([user_id, notification_key])
+  @@index([user_id, sent_at])
+}
+
+/// Org membership for dashboard authorization.
+model OrganizationMembership {
+  id              String       @id @default(uuid())
+  user_id         String       @map("user_id")
+  user            User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  organization_id String       @map("organization_id")
+  organization    Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  role            OrgRole      @default(VIEWER)
+  created_at      DateTime     @default(now()) @map("created_at")
+
+  @@unique([user_id, organization_id])
+  @@index([user_id])
+  @@index([organization_id])
+}
+
+enum OrgRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+/// Pending email invite (register or accept with matching email).
+model OrganizationInvite {
+  id              String       @id @default(uuid())
+  organization_id String       @map("organization_id")
+  organization    Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  email           String       @map("email")
+  role            OrgRole      @default(VIEWER)
+  token           String       @unique @map("token")
+  expires_at      DateTime     @map("expires_at")
+  invited_by_id   String       @map("invited_by_id")
+  invited_by      User         @relation("InviteCreatedBy", fields: [invited_by_id], references: [id], onDelete: Cascade)
+  created_at      DateTime     @default(now()) @map("created_at")
+  invite_email_sent_token String? @map("invite_email_sent_token")
+
+  @@unique([organization_id, email])
+  @@index([organization_id])
+  @@index([email])
+}
+
+/// Opaque server-side session (cookie value = id).
+model UserSession {
+  id             String   @id @default(uuid())
+  /// Opaque id for list/revoke APIs — never the bearer/cookie secret (`id`).
+  public_id      String   @unique @default(uuid()) @map("public_id")
+  user_id        String   @map("user_id")
+  user           User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  expires_at     DateTime @map("expires_at")
+  user_agent     String?  @map("user_agent")
+  device_browser String?  @map("device_browser")
+  device_os      String?  @map("device_os")
+  created_at     DateTime @default(now()) @map("created_at")
+
+  @@index([user_id])
+  @@index([expires_at])
+}
+
+/// One-time password reset link (SHA-256 hex digest of the opaque token; raw secret is emailed only).
+model PasswordResetToken {
+  id         String   @id @default(uuid())
+  user_id    String   @map("user_id")
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  token      String   @unique
+  expires_at DateTime @map("expires_at")
+  created_at DateTime @default(now()) @map("created_at")
+
+  @@index([user_id])
+  @@index([expires_at])
+}
+
+/// Telemetry namespace: keys, quotas, and usage rollups attach here.
+/// Soft-delete: set `deleted_at` instead of removing rows.
+model Project {
+  id              String         @id @default(uuid())
+  organization_id String         @map("organization_id")
+  organization    Organization   @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  name            String
+  slug            String
+  first_event_at  DateTime?
+  created_at      DateTime       @default(now()) @map("created_at")
+  updated_at      DateTime       @updatedAt @map("updated_at")
+  deleted_at      DateTime?      @map("deleted_at")
+  api_keys        ApiKey[]
+  usage_monthly   UsageMonthly[]
+  events          Event[]
+  sessions        Session[]
+  error_groups    ErrorGroup[]
+  /// Explicitly registered SDK apps (visible before first telemetry).
+  apps            ProjectApp[]
+  alert_settings  Json?          @map("alert_settings")
+  /// Project deny-list keys for ingest PII scrubbing (see docs/PII-SCRUBBING.md).
+  pii_scrub_settings Json?       @map("pii_scrub_settings")
+  alert_events    AlertEvent[]
+  alert_rules     AlertRule[]
+  checkin_monitors CheckInMonitor[]
+  webhooks        ProjectWebhook[]
+  webhook_deliveries AlertWebhookDelivery[]
+  source_map_artifacts SourceMapArtifact[]
+  brief_acknowledgements BriefAcknowledgement[]
+
+  @@unique([organization_id, slug])
+  @@index([organization_id])
+  @@index([deleted_at])
+}
+
+/// Registered SDK application for a project (connect-before-telemetry).
+/// `name` is the SDK `app` string. Auto-discovered on ingest when missing.
+model ProjectApp {
+  id             String    @id @default(uuid())
+  project_id     String    @map("project_id")
+  project        Project   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  /// SDK `app` label (trimmed). Must match ingest `app` for filtering / keys.
+  name           String
+  /// Optional framework hint for setup instructions (nextjs, node, vue, …).
+  framework      String?
+  created_at     DateTime  @default(now()) @map("created_at")
+  updated_at     DateTime  @updatedAt @map("updated_at")
+  /// Set when the first Event/Session/ErrorGroup for this app is ingested (or backfilled).
+  first_event_at DateTime? @map("first_event_at")
+  deleted_at     DateTime? @map("deleted_at")
+
+  @@unique([project_id, name])
+  @@index([project_id, deleted_at])
+}
+
+
+enum CheckInScheduleType {
+  INTERVAL
+  CRON
+}
+enum CheckInMonitorStatus {
+  NEW
+  UP
+  DOWN
+  PAUSED
+}
+enum CheckInKind {
+  START
+  OK
+  FAIL
+  MISSED
+  TIMEOUT
+}
+
+model CheckInMonitor {
+  id String @id @default(uuid())
+  project_id String
+  project Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  name String
+  token_hash String @unique
+  token_encrypted String
+  schedule_type CheckInScheduleType
+  interval_seconds Int?
+  cron_expr String?
+  timezone String @default("UTC")
+  grace_seconds Int @default(300)
+  max_runtime_seconds Int?
+  destination_ids Json
+  status CheckInMonitorStatus @default(NEW)
+  last_ping_at DateTime?
+  next_due_at DateTime?
+  deadline_at DateTime?
+  down_since DateTime?
+  incident_id String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  deleted_at DateTime?
+  checkins CheckIn[]
+  runs CheckInRun[]
+  notices CheckInNotice[]
+  @@index([project_id, deleted_at])
+  @@index([status, deadline_at])
+}
+
+model CheckIn {
+  id String @id @default(uuid())
+  monitor_id String
+  monitor CheckInMonitor @relation(fields: [monitor_id], references: [id], onDelete: Cascade)
+  kind CheckInKind
+  run_id String?
+  exit_code Int?
+  duration_ms Int?
+  received_at DateTime @default(now())
+  @@unique([monitor_id, run_id, kind])
+  @@index([monitor_id, received_at(sort: Desc)])
+  @@index([received_at])
+}
+
+model CheckInRun {
+  id String @id @default(uuid())
+  monitor_id String
+  monitor CheckInMonitor @relation(fields: [monitor_id], references: [id], onDelete: Cascade)
+  run_id String
+  started_at DateTime
+  timeout_at DateTime?
+  finished_at DateTime?
+  @@unique([monitor_id, run_id])
+  @@index([timeout_at, finished_at])
+}
+
+// Durable outbox: state transition and notification intent commit together.
+model CheckInNotice {
+  id String @id @default(uuid())
+  monitor_id String
+  monitor CheckInMonitor @relation(fields: [monitor_id], references: [id], onDelete: Cascade)
+  project_id String
+  rule AlertRuleType
+  dedupe_key String @unique
+  title String
+  body String
+  destination_ids Json
+  delivered_at DateTime?
+  created_at DateTime @default(now())
+  @@index([delivered_at, id])
+}
+
+
+/// Ingest credential (manageable object, not only a secret).
+/// Key format: `tt_live_<publicId>_<secret>` (see docs/ENTITLEMENTS.md).
+model ApiKey {
+  id           String    @id @default(uuid())
+  project_id   String    @map("project_id")
+  project      Project   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  /// User-visible label (e.g. "CI", "Production web").
+  name         String?
+  /// Random id embedded in the key (lookup before constant-time secret verify).
+  public_id    String    @unique @map("public_id")
+  /// SHA-256 hex of `publicId + ":" + secret` (secret is the suffix after the last `_`).
+  secret_hash  String    @map("secret_hash")
+  created_at   DateTime  @default(now()) @map("created_at")
+  /// Explicit invalidation; prefer this over soft-delete when rotating secrets.
+  revoked_at   DateTime? @map("revoked_at")
+  /// Updated on successful ingest auth (optional; rate-limit updates if high traffic).
+  last_used_at DateTime? @map("last_used_at")
+  /// Optional future expiry; null means no expiry. Ingest rejects after this instant.
+  expires_at   DateTime? @map("expires_at")
+  /// Soft-delete: hide from UI and reject ingest; keeps audit/history.
+  deleted_at   DateTime? @map("deleted_at")
+  /// If set, ingest `app` must match this string for this key.
+  allowed_app  String?   @map("allowed_app")
+  /// CI-only. Ingest keys embedded in client apps must leave this false.
+  source_map_upload Boolean @default(false) @map("source_map_upload")
+
+  @@index([project_id])
+  @@index([deleted_at])
+}
+
+/// Monthly meter for quota enforcement (ingest units).
+model UsageMonthly {
+  id            String   @id @default(uuid())
+  project_id    String   @map("project_id")
+  project       Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  /// Calendar month `YYYY-MM` (UTC).
+  year_month    String   @map("year_month")
+  ingest_units  Int      @default(0) @map("ingest_units")
+  updated_at    DateTime @updatedAt @map("updated_at")
+
+  @@unique([project_id, year_month])
+  @@index([year_month])
+}
+
+enum PlanTier {
+  FREE
+  PRO
+  BUSINESS
+}
+
+enum AlertRuleType {
+  CHECKIN_DOWN
+  CHECKIN_RECOVERED
+  ERROR_SPIKE
+  QUOTA_NEAR
+  QUOTA_EXCEEDED
+  /// Configurable AlertRule row (#493).
+  ALERT_RULE
+}
+
+/// Who authored the rule — SYSTEM rows are migrated from Project.alert_settings (#535).
+enum AlertRuleSource {
+  CUSTOM
+  SYSTEM
+}
+
+/// Built-in kind for SYSTEM AlertRule rows (null for CUSTOM).
+enum AlertRuleSystemKind {
+  ERROR_SPIKE
+  QUOTA_WARNING
+  QUOTA_EXCEEDED
+}
+
+/// Configurable alert rule (#493). Built-in spike/quota live as SYSTEM rows (#535);
+/// Project.alert_settings remains a dual-write compatibility projection (email + legacy readers).
+/// Rules decide conditions → trigger → destination bindings only; Notifications owns delivery.
+model AlertRule {
+  id               String               @id @default(uuid())
+  project_id       String               @map("project_id")
+  project          Project              @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  name             String
+  enabled          Boolean              @default(true)
+  source           AlertRuleSource      @default(CUSTOM)
+  /// Set only when source = SYSTEM.
+  system_kind      AlertRuleSystemKind? @map("system_kind")
+  /// Stable idempotent key for SYSTEM rows (e.g. builtin:error_spike). Null for CUSTOM.
+  migration_key    String?              @map("migration_key")
+  /// AND of condition objects (#534): ERROR_COUNT, ERROR_RATE, SESSION_DROP, NEW_ERROR_GROUP,
+  /// AFFECTED_USERS, QUOTA_PERCENT, NO_EVENTS, HEARTBEAT (see docs/ALERT-RULES.md).
+  conditions       Json
+  /// Opaque destination ids resolved by Notifications (e.g. "project-email", ProjectWebhook.id).
+  /// Rules must not embed provider-specific send logic (no email|slack|discord enums).
+  /// SYSTEM built-in rows store a placeholder; evaluation uses legacy all-channel fan-out.
+  destination_ids  Json                 @map("destination_ids")
+  /// Minimum minutes between successful fires (enforced via last_fired_at claim).
+  /// SYSTEM spike/quota use legacy AlertEvent dedupe keys instead of this claim path.
+  cooldown_minutes Int                  @default(15) @map("cooldown_minutes")
+  /// Set atomically when a fire is claimed; null until the first successful claim.
+  last_fired_at    DateTime?            @map("last_fired_at")
+  created_at       DateTime             @default(now()) @map("created_at")
+  updated_at       DateTime             @updatedAt @map("updated_at")
+  deleted_at       DateTime?            @map("deleted_at")
+
+  @@unique([project_id, migration_key])
+  @@index([project_id, enabled])
+  @@index([project_id, deleted_at])
+  @@index([project_id, source])
+}
+
+model AlertEvent {
+  id          String        @id @default(uuid())
+  project_id  String        @map("project_id")
+  project     Project       @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  rule        AlertRuleType
+  title       String
+  body        String
+  href        String?
+  dedupe_key  String        @map("dedupe_key")
+  fired_at    DateTime      @default(now()) @map("fired_at")
+  webhook_deliveries AlertWebhookDelivery[]
+
+  @@unique([project_id, dedupe_key])
+  @@index([project_id, fired_at])
+}
+
+/// Outbound HTTPS webhook destination for project alert events (#225).
+/// Destination format for outbound alert deliveries (#225 generic; #223/#224/#500 chat).
+enum AlertWebhookProvider {
+  GENERIC
+  SLACK
+  DISCORD
+  MICROSOFT_TEAMS
+  TELEGRAM
+}
+
+model ProjectWebhook {
+  id              String               @id @default(uuid())
+  project_id      String               @map("project_id")
+  project         Project              @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  /// HTTPS URL (validated on write). May contain a provider-issued secret path segment.
+  url             String
+  /// Delivery payload format / first-party channel (#223 Slack, #224 Discord, #500 Teams/Telegram).
+  provider        AlertWebhookProvider @default(GENERIC)
+  /// Provider-specific non-secret config (e.g. Telegram `chatId`). Secrets stay in `url`.
+  config          Json?
+  /// Optional HMAC-SHA256 signing secret (plaintext; protect DB access). Null = unsigned.
+  /// Chat providers (Slack/Discord/Teams/Telegram) typically leave this null.
+  signing_secret  String?              @map("signing_secret")
+  label           String?
+  enabled         Boolean              @default(true)
+  created_at      DateTime             @default(now()) @map("created_at")
+  updated_at      DateTime             @updatedAt @map("updated_at")
+  deleted_at      DateTime?            @map("deleted_at")
+  deliveries      AlertWebhookDelivery[]
+
+  @@index([project_id, enabled])
+  @@index([project_id, deleted_at])
+  @@index([project_id, provider, enabled])
+}
+
+enum AlertWebhookDeliveryStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  DEAD
+}
+
+/// Durable outbound alert webhook delivery queue + attempt / dead-letter log (#225).
+/// Enqueued as PENDING before fireProjectAlert returns; claimed by alert-webhook-worker.
+model AlertWebhookDelivery {
+  id               String                     @id @default(uuid())
+  webhook_id       String                     @map("webhook_id")
+  webhook          ProjectWebhook             @relation(fields: [webhook_id], references: [id], onDelete: Cascade)
+  project_id       String                     @map("project_id")
+  project          Project                    @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  alert_event_id   String?                    @map("alert_event_id")
+  alert_event      AlertEvent?                @relation(fields: [alert_event_id], references: [id], onDelete: SetNull)
+  dedupe_key       String                     @map("dedupe_key")
+  /// Delivery attempts so far (0 while PENDING before first claim).
+  attempt          Int                        @default(0)
+  status           AlertWebhookDeliveryStatus @default(PENDING)
+  http_status      Int?                       @map("http_status")
+  error            String?
+  lease_owner      String?                    @map("lease_owner")
+  lease_expires_at DateTime?                  @map("lease_expires_at")
+  next_attempt_at  DateTime                   @default(now()) @map("next_attempt_at")
+  created_at       DateTime                   @default(now()) @map("created_at")
+  updated_at       DateTime                   @updatedAt @map("updated_at")
+
+  @@index([webhook_id, created_at])
+  @@index([project_id, created_at])
+  @@index([dedupe_key])
+  @@index([status, next_attempt_at, lease_expires_at])
+}
+
+model Event {
+  id           String   @id @default(uuid())
+  project_id   String   @map("project_id")
+  project      Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  app          String
+  platform     String?
+  environment  String?
+  release      String?
+  name         String
+  user_id      String?
+  session_id   String?
+  anonymous_id String?
+  sdk_version  String?
+  properties   Json?
+  created_at   DateTime @default(now()) @map("created_at")
+
+  @@index([project_id, created_at])
+  @@index([project_id, app])
+  @@index([project_id, environment])
+  /// $request / $web_vital filters, GROUP BY name, DISTINCT ON (name) last-seen.
+  @@index([project_id, name, created_at(sort: Desc)])
+  /// Session LATERAL event stats + effective-release latest-event fallback.
+  @@index([project_id, session_id, app, created_at(sort: Desc)])
+  /// Release Health Event grouping / release-scoped time windows (raw column).
+  @@index([project_id, release, created_at])
+}
+
+model ErrorGroup {
+  id           String    @id @default(uuid())
+  project_id   String    @map("project_id")
+  project      Project   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  fingerprint  String
+  message      String
+  top_stack    String?
+  app          String
+  environment  String?
+  release      String?
+  platform     String?
+  occurrences  Int       @default(1)
+  first_seen   DateTime  @default(now()) @map("first_seen")
+  last_seen    DateTime  @default(now()) @map("last_seen")
+  resolved_at  DateTime? @map("resolved_at")
+  occurrences_list ErrorOccurrence[]
+
+  @@unique([project_id, fingerprint])
+  @@index([project_id, last_seen])
+  @@index([project_id, app])
+  @@index([project_id, environment])
+  @@index([project_id, release])
+  @@index([project_id, platform])
+}
+
+model ErrorOccurrence {
+  id             String     @id @default(uuid())
+  error_group_id String     @map("error_group_id")
+  error_group    ErrorGroup @relation(fields: [error_group_id], references: [id], onDelete: Cascade)
+  stack          String?
+  release        String?
+  platform       String?
+  /// Ingest environment for this occurrence (alert rule env scope).
+  environment    String?
+  context        Json?
+  session_id     String?
+  user_id        String?
+  anonymous_id   String?
+  sdk_version    String?
+  created_at     DateTime   @default(now()) @map("created_at")
+
+  @@index([error_group_id, created_at])
+  @@index([error_group_id, platform])
+  @@index([error_group_id, release])
+  @@index([error_group_id, environment])
+  /// Crash-free session NOT EXISTS (session_id lookup; not covered by error_group_id indexes).
+  @@index([session_id])
+}
+
+model Session {
+  id                   String    @id @default(uuid())
+  project_id           String    @map("project_id")
+  project              Project   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  session_id           String    @map("session_id")
+  app                  String
+  platform             String?
+  environment          String?
+  release              String?
+  user_id              String?
+  anonymous_id         String?
+  user_email           String?   @map("user_email")
+  country              String?
+  device_browser       String?   @map("device_browser")
+  device_os            String?   @map("device_os")
+  sdk_version          String?
+  started_at           DateTime  @default(now()) @map("started_at")
+  ended_at             DateTime? @map("ended_at")
+  identity_updated_at  DateTime? @map("identity_updated_at")
+
+  @@unique([project_id, session_id, app])
+  @@index([project_id, started_at])
+  @@index([project_id, app])
+  @@index([project_id, country])
+  @@index([project_id, environment])
+  @@index([project_id, release])
+  /// Cohort first-seen / user-device link expansion by identified user.
+  @@index([project_id, user_id, started_at])
+  /// Cohort first-seen / user-device link expansion by anonymous device.
+  @@index([project_id, anonymous_id, started_at])
+}
+
+/// Release / product-update mailing list (marketing site subscribe + registration opt-in).
+model MarketingSubscriber {
+  id                String                    @id @default(uuid())
+  email             String                    @unique
+  source            MarketingSubscriberSource
+  subscribed_at     DateTime                  @default(now()) @map("subscribed_at")
+  unsubscribed_at   DateTime?                 @map("unsubscribed_at")
+  /// When the subscriber last gave or renewed marketing consent (GDPR).
+  consent_at        DateTime                  @map("consent_at")
+  consent_metadata  Json?                     @map("consent_metadata")
+  /// SHA-256 hex of opaque one-click unsubscribe token (raw secret emailed only).
+  unsubscribe_token String                    @unique @map("unsubscribe_token")
+  release_email_sends MarketingReleaseEmailSend[]
+
+  @@index([unsubscribed_at])
+  @@index([source])
+}
+
+/// Idempotent audit of product update emails delivered per release version.
+model MarketingReleaseEmailSend {
+  id              String              @id @default(uuid())
+  subscriber_id   String              @map("subscriber_id")
+  subscriber      MarketingSubscriber @relation(fields: [subscriber_id], references: [id], onDelete: Cascade)
+  release_version String              @map("release_version")
+  sent_at         DateTime            @default(now()) @map("sent_at")
+
+  @@unique([subscriber_id, release_version])
+  @@index([release_version])
+}
+
+enum MarketingSubscriberSource {
+  subscribe_form
+  registration
+}
+
+/// Uploaded source map JSON keyed by release and minified bundle path (symbolication in phase 4).
+model SourceMapArtifact {
+  id           String   @id @default(uuid())
+  project_id   String   @map("project_id")
+  project      Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  app          String
+  release      String
+  /// Minified bundle URL or path the map applies to (e.g. https://cdn.example/app.js).
+  bundle_url   String   @map("bundle_url")
+  /// Raw source map JSON (self-hosted storage; object-store key reserved for later).
+  content      String   @db.Text
+  storage_key  String?  @map("storage_key")
+  sha256       String
+  size_bytes   Int      @map("size_bytes")
+  uploaded_at  DateTime @default(now()) @map("uploaded_at")
+
+  @@unique([project_id, app, release, bundle_url])
+  @@index([project_id, release])
+  @@index([project_id, uploaded_at])
+}
+
+/// Last successful run of a scheduled ops job. The API reads this so a missing
+/// cron is visible on /health instead of silently skipping scheduled alerts.
+model ScheduledJobHeartbeat {
+  job         String   @id
+  last_ok_at  DateTime @map("last_ok_at")
+  updated_at  DateTime @updatedAt @map("updated_at")
+}
+
+/// User-level referral record, captured at registration and locked permanently.
+/// Copied to OrganizationReferral when the user creates their first org only.
+/// Referral status for attribution lifecycle
+enum ReferralStatus {
+  /// Captured but affiliate not bound (rare; founder resolve may activate)
+  UNRESOLVED
+  /// Referral is active and eligible for commission
+  ACTIVE
+  /// Referral expired (outside attribution window at signup)
+  EXPIRED
+  /// Referral rejected (self-referral, policy violation, etc)
+  REJECTED
+}
+
+model UserReferral {
+  id                    String    @id @default(uuid())
+  user_id               String    @unique @map("user_id")
+  user                  User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  /// Affiliate ID (nullable when the code could not be bound, e.g. unknown affiliate email)
+  affiliate_id          String?   @map("affiliate_id")
+  affiliate             Affiliate? @relation(fields: [affiliate_id], references: [id], onDelete: Restrict)
+  /// Public affiliate code used at last-touch (lowercase)
+  referral_code         String?   @map("referral_code")
+  /// Source: link (default)
+  source                String    @default("link")
+  /// Referral attribution status
+  status                ReferralStatus @default(UNRESOLVED) @map("status")
+  /// When the last-touch referral was captured (not necessarily registration time)
+  captured_at           DateTime  @default(now()) @map("captured_at")
+  /// Organization that claimed this referral (nullable, unique)
+  attributed_organization_id String? @unique @map("attributed_organization_id")
+  attributed_organization    Organization? @relation("UserReferralAttribution", fields: [attributed_organization_id], references: [id], onDelete: SetNull)
+  created_at            DateTime  @default(now()) @map("created_at")
+  updated_at            DateTime  @updatedAt @map("updated_at")
+
+  @@index([affiliate_id])
+  @@index([referral_code])
+}
+
+/// Webhook event deduplication (Stripe). Provider-scoped event IDs.
+model WebhookEvent {
+  id          String   @id @default(uuid())
+  provider    String   @map("provider")
+  event_id    String   @map("event_id")
+  event_type  String?  @map("event_type")
+  status      String   @default("processing") @map("status") // 'processing' | 'processed' | 'failed'
+  received_at DateTime @default(now()) @map("received_at") @db.Timestamptz(3)
+  locked_at   DateTime? @map("locked_at") @db.Timestamptz(3)
+  processed_at DateTime? @map("processed_at") @db.Timestamptz(3)
+  attempts    Int      @default(1) @map("attempts")
+  error       String?
+  claim_token String?  @map("claim_token")
+
+  @@unique([provider, event_id])
+  @@index([provider, received_at])
+  @@index([provider, status, locked_at])
+}
+
+/// Native affiliate (founder-created). Public `code` is the only visitor-facing identifier.
+model Affiliate {
+  id                      String    @id @default(uuid())
+  /// Case-insensitive unique public code (stored lowercase). Never an internal UUID.
+  code                    String    @unique @map("code")
+  name                    String
+  email                   String?
+  /// Email normalized (lowercase, +tag stripped, gmail dots removed) for self-referral checks.
+  email_normalized        String?   @map("email_normalized")
+  /// active | disabled
+  state                   String
+  /// Fixed V1 rate: 3000 = 30%.
+  commission_rate_bps     Int       @default(3000) @map("commission_rate_bps")
+  created_at              DateTime  @default(now()) @map("created_at")
+  updated_at              DateTime  @updatedAt @map("updated_at")
+  user_referrals          UserReferral[]
+  organization_referrals  OrganizationReferral[]
+  commissions             AffiliateCommission[]
+  adjustments             AffiliateAdjustment[]
+  payouts                 AffiliatePayout[]
+  applications            AffiliateApplication[]
+
+  @@index([email_normalized])
+  @@index([state])
+}
+
+/// Canonical TT attribution: ONE row per organization, immutable after creation.
+/// Source of truth for which affiliate referred this org. Survives plan changes, cancellations.
+model OrganizationReferral {
+  id                       String       @id @default(uuid())
+  organization_id          String       @unique @map("organization_id")
+  organization             Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  affiliate_id             String?      @map("affiliate_id")
+  affiliate                Affiliate?   @relation(fields: [affiliate_id], references: [id], onDelete: Restrict)
+  /// Public code used at last-touch (audit).
+  referral_code            String?      @map("referral_code")
+  /// Source: link | manual
+  source                   String
+  /// Referral attribution status
+  status                   ReferralStatus @default(UNRESOLVED) @map("status")
+  /// When the affiliate link was first seen (last-touch captured_at).
+  first_seen_at            DateTime?    @map("first_seen_at")
+  /// When attribution was locked to this org (first-org claim).
+  attributed_at            DateTime     @default(now()) @map("attributed_at")
+  /// Flag: true if affiliate email unknown, Customer creation failed, etc.
+  needs_attention          Boolean      @default(false) @map("needs_attention")
+  /// Reason for needs_attention flag
+  attention_reason         String?      @map("attention_reason")
+  /// Founder who last resolved/corrected this row.
+  created_by               String?      @map("created_by")
+  created_at               DateTime     @default(now()) @map("created_at")
+  updated_at               DateTime     @updatedAt @map("updated_at")
+
+  @@index([affiliate_id])
+  @@index([referral_code])
+  @@index([source])
+  @@index([attributed_at])
+  @@index([needs_attention])
+}
+
+/// Native commission ledger: one row per Stripe invoice (idempotent on stripe_invoice_id).
+model AffiliateCommission {
+  id                       String    @id @default(uuid())
+  affiliate_id             String    @map("affiliate_id")
+  affiliate                Affiliate @relation(fields: [affiliate_id], references: [id], onDelete: Restrict)
+  organization_id          String    @map("organization_id")
+  organization             Organization @relation(fields: [organization_id], references: [id], onDelete: Restrict)
+  stripe_invoice_id        String    @unique @map("stripe_invoice_id")
+  stripe_charge_id         String?   @map("stripe_charge_id")
+  /// PaymentIntent id from InvoicePayment (basil) or legacy Invoice.payment_intent.
+  stripe_payment_intent_id String?   @map("stripe_payment_intent_id")
+  /// Eligible net paid used for the 30% calc (tax/discounts/credits excluded).
+  eligible_base_cents      Int       @map("eligible_base_cents")
+  /// Original commission (30% of eligible base). Immutable historical amount.
+  amount_cents             Int       @map("amount_cents")
+  /// Amount still owed before payout (reduced by pre-payout refunds). After payout this stays
+  /// the amount that was paid; post-payout clawbacks use AffiliateAdjustment instead.
+  remaining_cents          Int       @map("remaining_cents")
+  currency                 String
+  /// pending | paid | voided  (payable is derived: pending && now >= payable_at && !open dispute)
+  state                    String
+  invoice_paid_at          DateTime  @map("invoice_paid_at")
+  payable_at               DateTime  @map("payable_at")
+  paid_at                  DateTime? @map("paid_at")
+  voided_at                DateTime? @map("voided_at")
+  payout_id                String?   @map("payout_id")
+  payout                   AffiliatePayout? @relation(fields: [payout_id], references: [id], onDelete: SetNull)
+  /// null | open | won | lost
+  dispute_status           String?   @map("dispute_status")
+  created_at               DateTime  @default(now()) @map("created_at")
+  updated_at               DateTime  @updatedAt @map("updated_at")
+  adjustments              AffiliateAdjustment[]
+
+  @@index([affiliate_id, state])
+  @@index([organization_id])
+  @@index([stripe_charge_id])
+  @@index([stripe_payment_intent_id])
+  @@index([state, payable_at])
+  @@index([payout_id])
+}
+
+/// Post-payout clawbacks and other true balance adjustments. Pre-payout refunds/disputes mutate the commission row only.
+model AffiliateAdjustment {
+  id                  String    @id @default(uuid())
+  affiliate_id        String    @map("affiliate_id")
+  affiliate           Affiliate @relation(fields: [affiliate_id], references: [id], onDelete: Restrict)
+  organization_id     String?   @map("organization_id")
+  organization        Organization? @relation(fields: [organization_id], references: [id], onDelete: SetNull)
+  commission_id       String?   @map("commission_id")
+  commission          AffiliateCommission? @relation(fields: [commission_id], references: [id], onDelete: SetNull)
+  /// Typically negative (clawback). Counts toward payable balance until included in a payout.
+  amount_cents        Int       @map("amount_cents")
+  currency            String
+  /// refund | dispute_lost | manual
+  reason              String
+  note                String?
+  stripe_refund_id    String?   @map("stripe_refund_id")
+  stripe_invoice_id   String?   @map("stripe_invoice_id")
+  payout_id           String?   @map("payout_id")
+  payout              AffiliatePayout? @relation(fields: [payout_id], references: [id], onDelete: SetNull)
+  created_at          DateTime  @default(now()) @map("created_at")
+
+  @@index([affiliate_id])
+  @@index([commission_id])
+  @@index([payout_id])
+  @@index([stripe_invoice_id])
+}
+
+/// Manual founder payout record. No automated money movement.
+model AffiliatePayout {
+  id                String    @id @default(uuid())
+  affiliate_id      String    @map("affiliate_id")
+  affiliate         Affiliate @relation(fields: [affiliate_id], references: [id], onDelete: Restrict)
+  amount_cents      Int       @map("amount_cents")
+  currency          String
+  paid_at           DateTime  @map("paid_at")
+  reference_note    String?   @map("reference_note")
+  created_by        String    @map("created_by")
+  idempotency_key   String?   @unique @map("idempotency_key")
+  created_at        DateTime  @default(now()) @map("created_at")
+  commissions       AffiliateCommission[]
+  adjustments       AffiliateAdjustment[]
+
+  @@index([affiliate_id, paid_at])
+}
+
+/// Public affiliate program application from /affiliates (no account needed).
+/// Founder approves (creates an Affiliate) or rejects in the dashboard admin. Applicants are never emailed.
+model AffiliateApplication {
+  id                String     @id @default(uuid())
+  name              String
+  email             String
+  /// Same normalization as Affiliate.email_normalized (lowercase, +tag stripped, gmail dots removed).
+  email_normalized  String     @map("email_normalized")
+  /// Equals email_normalized while status = pending, NULL otherwise. Unique → at most one pending
+  /// application per normalized email (repeat submissions dedupe onto the existing row).
+  pending_email_key String?    @unique @map("pending_email_key")
+  website_url       String     @map("website_url")
+  /// Short answer: how / where the applicant will promote Telemetry Tracker.
+  promotion_plan    String     @map("promotion_plan")
+  /// Version label of the affiliate terms the applicant accepted (e.g. 2026-10-06).
+  terms_version     String     @map("terms_version")
+  terms_accepted_at DateTime   @map("terms_accepted_at")
+  /// pending | approved | rejected (CHECK constraint in the migration)
+  status            String     @default("pending")
+  /// Optional founder note on approve / reject (internal only).
+  review_note       String?    @map("review_note")
+  /// User id of the founder who approved / rejected.
+  reviewed_by       String?    @map("reviewed_by")
+  reviewed_at       DateTime?  @map("reviewed_at")
+  /// Affiliate created on approval.
+  affiliate_id      String?    @map("affiliate_id")
+  affiliate         Affiliate? @relation(fields: [affiliate_id], references: [id], onDelete: SetNull)
+  created_at        DateTime   @default(now()) @map("created_at")
+  updated_at        DateTime   @updatedAt @map("updated_at")
+
+  @@index([status, created_at])
+  @@index([email_normalized])
+  @@index([affiliate_id])
+}
+
+/// Dedicated read-only credentials; explicit project IDs are revalidated on every request.
+model McpReadToken {
+  id String @id @default(uuid())
+  public_id String @unique
+  secret_hash String
+  name String
+  organization_id String
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  created_by_user_id String
+  creator User @relation(fields: [created_by_user_id], references: [id], onDelete: Cascade)
+  project_ids String[]
+  created_at DateTime @default(now())
+  expires_at DateTime
+  revoked_at DateTime?
+  expiry_logged_at DateTime?
+  last_used_at DateTime?
+  usage_count Int @default(0)
+  last_tool String?
+  @@index([organization_id])
+}
+
+/// Fixed rows per token/org, shared across API replicas; no IP/proxy dependency.
+model McpRateBucket {
+  key String @id
+  window_start DateTime
+  count Int
+}

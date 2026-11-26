@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Prisma migrate deploy
+        run: pnpm --filter api exec prisma migrate deploy
+
+      - name: Test
+        env:
+          RUN_DB_INTEGRATION_TESTS: "true"
+        run: pnpm test
+
+      - name: Build
+        run: pnpm -r run build
+
+      - name: Verify committed SDK dist and generated files match build
+        run: |
+          git add -A packages/telemetry-core/dist packages/telemetry-next/dist apps/api/src/generated
+          git diff --cached --exit-code -- packages/*/dist apps/api/src/generated
+          git diff --exit-code -- packages/*/dist apps/api/src/generated
