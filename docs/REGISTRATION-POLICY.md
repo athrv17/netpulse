@@ -1,6 +1,6 @@
 # Production registration policy
 
-GitHub issue [#92](https://github.com/unjica/netpulse/issues/92) — decide who can sign up on the hosted cloud (`localhost:3000`) before marketing drives traffic.
+Decision record: decide who can sign up on the hosted cloud (`localhost:3000`) before marketing drives traffic.
 
 ## Options
 

@@ -168,7 +168,7 @@ Dashboard **project-level** alerts (error spikes, quota) are for **customers**, 
 4. Check [GitHub Actions](https://github.com/athrv17/netpulse/actions/workflows/production-uptime.yml) for probe history.
 5. Post-incident: note in GitHub issue or internal log; update this doc if steps were missing.
 
-**Contacts:** maintainer @unjica · **info@netpulse.local**
+**Contacts:** repository owner via GitHub issues
 
 ---
 

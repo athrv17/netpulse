@@ -2,7 +2,7 @@
 
 Dark-first UI tokens live in **`app/globals.css`** (CSS variables) and **`tailwind.config.ts`**. Prefer Tailwind utilities (`bg-background`, `text-muted-foreground`, `border-border`, `bg-brand`, …) for new UI.
 
-Aesthetic: pure black canvas, near-white type, single blue brand accent, subtle 1px hairlines — ported from [pulse-beacon-studio](https://github.com/unjica/pulse-beacon-studio).
+Aesthetic: pure black canvas, near-white type, single blue brand accent, subtle 1px hairlines.
 
 ## Semantic colors
 
