@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 const { trackError } = vi.hoisted(() => ({ trackError: vi.fn() }));
-vi.mock("@telemetry-tracker/core", async importOriginal => ({ ...await importOriginal<typeof import("@telemetry-tracker/core")>(), trackError }));
+vi.mock("@netpulse/core", async importOriginal => ({ ...await importOriginal<typeof import("@netpulse/core")>(), trackError }));
 import { withCheckIn } from "./index.js";
 afterEach(() => vi.unstubAllGlobals());
 describe("withCheckIn", () => {

@@ -9,10 +9,8 @@ import { Logo } from "./logo";
 
 const links = [
   { href: "/#features", label: "Features" },
-  { href: "/#sdks", label: "SDKs" },
-  { href: "/#product", label: "Product" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/#docs", label: "Docs" },
+  { href: "/docs", label: "Docs" },
+  { href: "https://github.com/athrv17/netpulse", label: "GitHub" },
 ];
 
 const DASHBOARD_HREF = "/dashboard/overview";
@@ -21,7 +19,7 @@ export function Nav({ isAuthenticated = false }: { isAuthenticated?: boolean }) 
   const menuId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
   const primaryHref = isAuthenticated ? DASHBOARD_HREF : "/register";
-  const primaryLabel = isAuthenticated ? "Open dashboard" : "Start tracking";
+  const primaryLabel = isAuthenticated ? "Open dashboard" : "Get started";
   const primaryPendingLabel = isAuthenticated ? "Opening dashboard…" : "Loading…";
   const signInHref = isAuthenticated ? DASHBOARD_HREF : "/login";
   const signInLabel = isAuthenticated ? "Dashboard" : "Sign in";

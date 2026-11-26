@@ -7,7 +7,7 @@ export type IngestAuthFailure = { error: string; status: number };
 
 /**
  * Step 4 — Resolve project for ingest: API key (`Authorization` / `X-API-Key`) or
- * `INGEST_ALLOW_UNAUTHENTICATED=true` + `TELEMETRY_PROJECT_ID` (dev only).
+ * `INGEST_ALLOW_UNAUTHENTICATED=true` + `NETPULSE_PROJECT_ID` (dev only).
  */
 export async function resolveIngestProjectId(
   prisma: PrismaClient,

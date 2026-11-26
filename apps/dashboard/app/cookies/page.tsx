@@ -4,11 +4,11 @@ import { CookiesPageContent } from "@/app/components/marketing/cookies/CookiesPa
 export const metadata: Metadata = {
   title: "Cookie Policy",
   description:
-    "How Telemetry Tracker uses cookies and similar storage technologies, and how to control them.",
+    "How NetPulse uses cookies and similar storage technologies, and how to control them.",
   alternates: { canonical: "./" },
   openGraph: {
-    title: "Cookie Policy — Telemetry Tracker",
-    description: "A plain-English summary of the cookies and storage Telemetry Tracker uses.",
+    title: "Cookie Policy — NetPulse",
+    description: "A plain-English summary of the cookies and storage NetPulse uses.",
   },
 };
 

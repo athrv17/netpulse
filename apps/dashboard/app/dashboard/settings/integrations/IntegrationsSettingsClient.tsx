@@ -81,7 +81,7 @@ export function IntegrationsSettingsClient({
     <>
       <SettingsPageHeader
         title="Integrations"
-        description="Connect Telemetry Tracker to your toolchain. Project integrations reflect the header-selected project."
+        description="Connect NetPulse to your toolchain. Project integrations reflect the header-selected project."
       />
       <SettingsPageBody>
         <Section

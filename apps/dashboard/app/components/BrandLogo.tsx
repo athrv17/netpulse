@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 /**
- * Official Telemetry Tracker mark.
+ * Official NetPulse mark.
  * Sizing is controlled via `size` and/or `className` + CSS.
  */
 export function BrandLogo({

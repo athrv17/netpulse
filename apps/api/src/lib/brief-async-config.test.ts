@@ -20,8 +20,8 @@ describe("resolveBriefAsyncConfig", () => {
     const config = resolveBriefAsyncConfig({
       BRIEF_COMPLETED_RETENTION_DAYS: "14",
       BRIEF_STALE_MAX_DISPLAY_DAYS: "3",
-      TELEMETRY_AI_BRIEF_WORKER_TOTAL_BUDGET_MS: "45000",
-      TELEMETRY_AI_BRIEF_WORKER_ATTEMPT_TIMEOUT_MS: "40000",
+      NETPULSE_AI_BRIEF_WORKER_TOTAL_BUDGET_MS: "45000",
+      NETPULSE_AI_BRIEF_WORKER_ATTEMPT_TIMEOUT_MS: "40000",
     });
     expect(config.completedRetentionDays).toBe(14);
     expect(config.staleMaxDisplayDays).toBe(3);

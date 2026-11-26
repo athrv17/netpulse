@@ -1,5 +1,5 @@
 -- Multi-tenant: Organization → Project → telemetry rows + API keys + monthly usage.
--- Existing rows are backfilled to a default project (same TELEMETRY_PROJECT_ID as apps/api/src/lib/project-scope.ts).
+-- Existing rows are backfilled to a default project (same NETPULSE_PROJECT_ID as apps/api/src/lib/project-scope.ts).
 
 CREATE TYPE "PlanTier" AS ENUM ('FREE', 'PRO', 'BUSINESS');
 

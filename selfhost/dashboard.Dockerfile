@@ -15,7 +15,6 @@ RUN apt-get update -qq && \
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/dashboard/package.json apps/dashboard/package.json
 COPY packages/telemetry-core/package.json packages/telemetry-core/package.json
-COPY packages/telemetry-next/package.json packages/telemetry-next/package.json
 RUN pnpm install --frozen-lockfile
 
 COPY apps apps
@@ -30,8 +29,7 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_OUTPUT=standalone \
     NEXT_TELEMETRY_DISABLED=1
 
-RUN pnpm --filter @telemetry-tracker/core build && \
-    pnpm --filter @telemetry-tracker/next build && \
+RUN pnpm --filter @netpulse/core build && \
     pnpm --filter dashboard build
 
 FROM node:${NODE_VERSION}-slim AS runner

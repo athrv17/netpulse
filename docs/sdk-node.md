@@ -1,16 +1,16 @@
-# @telemetry-tracker/node
+# @netpulse/node
 
-Node.js integration: automatic reporting of `uncaughtException` and `unhandledRejection`, plus optional request middleware. Uses `@telemetry-tracker/core` under the hood; all payloads include anonymous id and SDK version (see [telemetry-core](sdk-core.md)).
+Node.js integration: automatic reporting of `uncaughtException` and `unhandledRejection`, plus optional request middleware. Uses `@netpulse/core` under the hood; all payloads include anonymous id and SDK version (see [telemetry-core](sdk-core.md)).
 
 ## Install
 
 In a monorepo workspace:
 
 ```bash
-pnpm add @telemetry-tracker/node
+pnpm add @netpulse/node
 ```
 
-Requires `@telemetry-tracker/core` **^1.5.0** (provides `ingestError` for fatal flushes).
+Requires `@netpulse/core` **^1.5.0** (provides `ingestError` for fatal flushes).
 
 ## Setup
 
@@ -20,12 +20,12 @@ Call **`init(config)`** once at process startup (e.g. before starting your HTTP 
 - Register `process.on("uncaughtException")` and `process.on("unhandledRejection")` to report those errors, flush ingest (up to 2s), then exit.
 
 ```ts
-import { init, trackEvent, trackError } from "@telemetry-tracker/node";
+import { init, trackEvent, trackError } from "@netpulse/node";
 
 init({
   ingestUrl: "https://your-api.example.com",
   app: "my-backend",
-  apiKey: process.env.TELEMETRY_API_KEY,
+  apiKey: process.env.NETPULSE_API_KEY,
   platform: "node",  // default
   // exitOnUnhandledRejection: true, // default — report, flush, exit(1)
 });
@@ -75,7 +75,7 @@ Options:
 - `trackRequestBody` (default `false`): when true, includes `req.body` in the `$request` event properties (use carefully — may contain PII).
 
 ```ts
-import { init, middleware } from "@telemetry-tracker/node";
+import { init, middleware } from "@netpulse/node";
 
 init({ ingestUrl: "...", app: "api" });
 

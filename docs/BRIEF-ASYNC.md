@@ -88,9 +88,9 @@ pnpm --filter api brief-worker -- --once  # single job
 
 | Env | Default |
 |-----|---------|
-| `TELEMETRY_AI_BRIEF_WORKER_TOTAL_BUDGET_MS` | 60000 |
-| `TELEMETRY_AI_BRIEF_WORKER_ATTEMPT_TIMEOUT_MS` | 60000 |
-| `TELEMETRY_AI_BRIEF_WORKER_LEASE_MS` | 60000 |
+| `NETPULSE_AI_BRIEF_WORKER_TOTAL_BUDGET_MS` | 60000 |
+| `NETPULSE_AI_BRIEF_WORKER_ATTEMPT_TIMEOUT_MS` | 60000 |
+| `NETPULSE_AI_BRIEF_WORKER_LEASE_MS` | 60000 |
 | `BRIEF_WORKER_POLL_MS` | 1000 |
 
 ## Rollback
@@ -110,4 +110,4 @@ Dashboard polls every **15 seconds** while showing fallback or stale briefs. No 
 
 ## Private service
 
-`telemetry-tracker-ai` is unchanged in Async-A. The worker calls the existing stub endpoint with `BRIEF_GENERATOR_MODE=stub` and `BRIEF_LLM_ROLLOUT_PERCENT=0`.
+`netpulse-ai` is unchanged in Async-A. The worker calls the existing stub endpoint with `BRIEF_GENERATOR_MODE=stub` and `BRIEF_LLM_ROLLOUT_PERCENT=0`.

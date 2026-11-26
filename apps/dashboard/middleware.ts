@@ -7,7 +7,7 @@ import {
 import { dashboardRangeCanonicalHref } from "@/lib/dashboard-range-redirect";
 import { parsePaidPlanQueryParam } from "@/lib/plan-pricing";
 
-/** Keep in sync with `TELEMETRY_SESSION_COOKIE` in `lib/dashboard-project.ts`. */
+/** Keep in sync with `NETPULSE_SESSION_COOKIE` in `lib/dashboard-project.ts`. */
 const SESSION_COOKIE = "telemetry_session";
 
 function hasValidSession(request: NextRequest): boolean {
@@ -82,11 +82,13 @@ function redirectLegacyAuthQueryParams(request: NextRequest) {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Optional www -> apex redirect for a public deployment (NEXT_PUBLIC_APEX_HOST=example.com).
+  const apexHost = process.env.NEXT_PUBLIC_APEX_HOST?.trim().toLowerCase();
   const host = request.headers.get("host")?.split(":")[0]?.toLowerCase();
-  if (host === "www.telemetry-tracker.com") {
+  if (apexHost && host === `www.${apexHost}`) {
     const url = request.nextUrl.clone();
     url.protocol = "https:";
-    url.host = "telemetry-tracker.com";
+    url.host = apexHost;
     url.port = "";
     return NextResponse.redirect(url, 301);
   }
@@ -123,7 +125,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (process.env.NEXT_PUBLIC_TELEMETRY_PUBLIC_DASHBOARD === "true") {
+  if (process.env.NEXT_PUBLIC_NETPULSE_PUBLIC_DASHBOARD === "true") {
     return NextResponse.next();
   }
 

@@ -6,7 +6,7 @@ import { DocsArticle } from "@/app/components/docs/DocsArticle";
 export const metadata: Metadata = {
   title: "Self-hosting",
   description:
-    "Self-host Telemetry Tracker with one docker compose up: PostgreSQL, API and dashboard, with measured setup time and resource usage.",
+    "Self-host NetPulse with one docker compose up: PostgreSQL, API and dashboard, with measured setup time and resource usage.",
   alternates: { canonical: "./" },
 };
 
@@ -28,8 +28,8 @@ export default function DocsSelfHostingPage() {
       </p>
       <CodeBlock
         caption="Quick start"
-        code={`git clone https://github.com/Telemetry-Tracker/telemetry-tracker.git
-cd telemetry-tracker/selfhost
+        code={`git clone https://github.com/athrv17/netpulse.git
+cd netpulse/selfhost
 cp .env.example .env
 # set POSTGRES_PASSWORD, CHECKIN_ENCRYPTION_KEY and DASHBOARD_API_SECRET, each e.g.:
 openssl rand -hex 32
@@ -39,7 +39,7 @@ docker compose up -d`}
         <li>
           Open <code>http://localhost:3000</code> and register. The first account can always sign
           up, and after that signup is invite-only unless{" "}
-          <code>TELEMETRY_ALLOW_REGISTRATION=true</code>. Point SDKs at{" "}
+          <code>NETPULSE_ALLOW_REGISTRATION=true</code>. Point SDKs at{" "}
           <code>http://localhost:3001</code>.
         </li>
         <li>

@@ -12,7 +12,7 @@ describe("cors-config", () => {
     NODE_ENV: process.env.NODE_ENV,
     CORS_ORIGINS: process.env.CORS_ORIGINS,
     DASHBOARD_ORIGIN: process.env.DASHBOARD_ORIGIN,
-    TELEMETRY_DASHBOARD_ORIGIN: process.env.TELEMETRY_DASHBOARD_ORIGIN,
+    NETPULSE_DASHBOARD_ORIGIN: process.env.NETPULSE_DASHBOARD_ORIGIN,
   };
 
   afterEach(() => {
@@ -33,11 +33,11 @@ describe("cors-config", () => {
     expect(buildIngestCorsOptions()).toEqual({ origin: true, credentials: false });
   });
 
-  it("parseDashboardCorsAllowlist falls back to TELEMETRY_DASHBOARD_ORIGIN", () => {
+  it("parseDashboardCorsAllowlist falls back to NETPULSE_DASHBOARD_ORIGIN", () => {
     delete process.env.CORS_ORIGINS;
     delete process.env.DASHBOARD_ORIGIN;
-    process.env.TELEMETRY_DASHBOARD_ORIGIN = "https://telemetry-tracker.com";
-    expect(parseDashboardCorsAllowlist()).toEqual(["https://telemetry-tracker.com"]);
+    process.env.NETPULSE_DASHBOARD_ORIGIN = "http://localhost:3000";
+    expect(parseDashboardCorsAllowlist()).toEqual(["http://localhost:3000"]);
   });
 
   it("resolveCorsOptionsForRequest uses ingest options on /ingest/*", () => {

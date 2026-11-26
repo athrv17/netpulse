@@ -1,5 +1,5 @@
 /**
- * Optional client-side PII scrubbing for @telemetry-tracker/core.
+ * Optional client-side PII scrubbing for @netpulse/core.
  * Complements server ingest scrubbing; never replaces it.
  */
 const DEFAULT_MAX_DEPTH = 8;

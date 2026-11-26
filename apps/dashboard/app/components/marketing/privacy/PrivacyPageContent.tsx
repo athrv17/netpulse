@@ -92,7 +92,7 @@ const hostedServices = [
   {
     name: "Google Analytics",
     role: "Website analytics",
-    note: "Code enables analytics outside /dashboard after cookie consent when a measurement ID is configured or the production site hostname matches telemetry-tracker.com. Live activation and data regions unverified.",
+    note: "Code enables analytics outside /dashboard after cookie consent when a measurement ID is configured or the production site hostname matches localhost:3000. Live activation and data regions unverified.",
   },
   {
     name: "Sentry",
@@ -150,8 +150,8 @@ export function PrivacyPageContent() {
               Privacy Policy
             </h1>
             <p className="mt-5 max-w-2xl text-balance text-base text-muted-foreground md:text-lg">
-              How Telemetry Tracker handles personal data when you self-host or use the official
-              hosted cloud at telemetry-tracker.com. Written so an engineer can audit it in one
+              How NetPulse handles personal data when you self-host or use the official
+              hosted cloud at localhost:3000. Written so an engineer can audit it in one
               sitting.
             </p>
 
@@ -210,7 +210,7 @@ export function PrivacyPageContent() {
                   <span className="font-medium">In short.</span> Self-hosted deployments are
                   controlled by your operator. On the official Hosted Cloud at{" "}
                   <a href={HOSTED_DASHBOARD_URL} className="underline-offset-4 hover:underline">
-                    telemetry-tracker.com
+                    localhost:3000
                   </a>
                   , {HOSTED_OPERATOR} processes dashboard account data and stores Customer Data in
                   managed infrastructure. This page describes what the product can process — it does
@@ -243,8 +243,8 @@ export function PrivacyPageContent() {
                     (Singapore) region. See Section 5 for third-party services.
                   </p>
                   <p>
-                    Customer telemetry you send through ingest is stored by Telemetry Tracker.
-                    Separately, Telemetry Tracker uses Sentry for operational error monitoring of
+                    Customer telemetry you send through ingest is stored by NetPulse.
+                    Separately, NetPulse uses Sentry for operational error monitoring of
                     the Hosted Cloud service. Production error events are submitted to Sentry at
                     the EU ingest host <code className="font-mono text-[12px]">ingest.de.sentry.io</code>.
                     That is the ingest endpoint on the production DSN. Before an event is sent,
@@ -279,7 +279,7 @@ export function PrivacyPageContent() {
 
                 <Section id="controller" title="1. Who processes data">
                   <p>
-                    When you run Telemetry Tracker on your own infrastructure,{" "}
+                    When you run NetPulse on your own infrastructure,{" "}
                     <span className="text-foreground/85">you or your organization</span> is typically
                     the data controller for dashboard accounts and telemetry stored in your database.
                     When you capture data from your application&apos;s end users, you are the
@@ -327,7 +327,7 @@ export function PrivacyPageContent() {
                     unnecessary personal data in events and breadcrumbs.
                   </p>
                   <p className="mt-4">
-                    On ingest, Telemetry Tracker redacts <em>common</em> PII and secret patterns
+                    On ingest, NetPulse redacts <em>common</em> PII and secret patterns
                     (emails, tokens, API keys, known sensitive property keys, and conservative
                     phone/card heuristics) before storage. This is best-effort protection — it does
                     not guarantee detection of every possible personal identifier. You can add
@@ -338,7 +338,7 @@ export function PrivacyPageContent() {
                     <code className="font-mono text-[12px]">piiScrub</code>
                     ). Operators remain responsible for what their applications send. See{" "}
                     <a
-                      href="https://github.com/Telemetry-Tracker/telemetry-tracker/blob/develop/docs/PII-SCRUBBING.md"
+                      href="https://github.com/athrv17/netpulse/blob/develop/docs/PII-SCRUBBING.md"
                       className="text-foreground underline underline-offset-2"
                     >
                       PII scrubbing docs
@@ -377,8 +377,8 @@ export function PrivacyPageContent() {
                     We do not sell personal data. On a self-hosted deployment, telemetry is not
                     shared with us unless you include reproduction details in support correspondence.
                     On the Hosted Cloud, {HOSTED_OPERATOR} uses third-party services as described in
-                    Section 5. Customer telemetry stored by Telemetry Tracker is separate from the
-                    operational error events Telemetry Tracker sends to Sentry to monitor the Hosted
+                    Section 5. Customer telemetry stored by NetPulse is separate from the
+                    operational error events NetPulse sends to Sentry to monitor the Hosted
                     Cloud service.
                   </p>
                 </Section>
@@ -466,7 +466,7 @@ export function PrivacyPageContent() {
                     <li>
                       Report vulnerabilities via{" "}
                       <a
-                        href="https://github.com/Telemetry-Tracker/telemetry-tracker/security/advisories/new"
+                        href="https://github.com/athrv17/netpulse/security/advisories/new"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-foreground/85 hover:text-foreground"
@@ -506,7 +506,7 @@ export function PrivacyPageContent() {
                   <p>
                     Material changes to this policy are reflected on this page with an updated
                     effective date. Your operator may also maintain separate notices for end users
-                    of applications instrumented with Telemetry Tracker.
+                    of applications instrumented with NetPulse.
                   </p>
                 </Section>
 

@@ -20,8 +20,8 @@ describe("MCP pre-auth rate limit", () => {
     "limits unauthenticated requests before further token lookups (%s)",
     async (authorization) => {
       vi.stubEnv("RATE_LIMIT_MAX_MCP", "2");
-      vi.stubEnv("TELEMETRY_MCP_ENABLED", "true");
-      vi.stubEnv("TELEMETRY_INGEST_PII_SCRUB", "true");
+      vi.stubEnv("NETPULSE_MCP_ENABLED", "true");
+      vi.stubEnv("NETPULSE_INGEST_PII_SCRUB", "true");
       app = await createApp();
       const request = () => app!.inject({
         method: "POST",
@@ -43,7 +43,7 @@ describe("MCP pre-auth rate limit", () => {
   );
 
   it("preserves 404 when MCP is disabled", async () => {
-    vi.stubEnv("TELEMETRY_MCP_ENABLED", "false");
+    vi.stubEnv("NETPULSE_MCP_ENABLED", "false");
     app = await createApp();
     expect((await app.inject({ method: "POST", url: "/mcp", payload: {} })).statusCode).toBe(404);
     expect(prisma.mcpReadToken.findUnique).not.toHaveBeenCalled();

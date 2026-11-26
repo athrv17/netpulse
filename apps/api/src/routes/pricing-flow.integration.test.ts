@@ -58,8 +58,8 @@ testSuite("Pricing Flow Integration Tests", () => {
     process.env.STRIPE_SECRET_KEY = "sk_test_pricing_flow";
     process.env.STRIPE_PRICE_PRO = "price_test_pro";
     process.env.STRIPE_PRICE_BUSINESS = "price_test_business";
-    process.env.TELEMETRY_DASHBOARD_ORIGIN = "https://test.example.com";
-    process.env.TELEMETRY_ALLOW_REGISTRATION = "true";
+    process.env.NETPULSE_DASHBOARD_ORIGIN = "https://test.example.com";
+    process.env.NETPULSE_ALLOW_REGISTRATION = "true";
   });
 
   beforeEach(async () => {
@@ -124,8 +124,8 @@ testSuite("Pricing Flow Integration Tests", () => {
     delete process.env.STRIPE_SECRET_KEY;
     delete process.env.STRIPE_PRICE_PRO;
     delete process.env.STRIPE_PRICE_BUSINESS;
-    delete process.env.TELEMETRY_DASHBOARD_ORIGIN;
-    delete process.env.TELEMETRY_ALLOW_REGISTRATION;
+    delete process.env.NETPULSE_DASHBOARD_ORIGIN;
+    delete process.env.NETPULSE_ALLOW_REGISTRATION;
   });
 
   describe("Fresh user - Pro plan intent (issue #875 case)", () => {

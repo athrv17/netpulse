@@ -81,8 +81,8 @@ describe.skipIf(!runDbIntegration)("Marketing API (integration)", () => {
   });
 
   it("POST /api/auth/register adds subscriber when marketingOptIn is true", async () => {
-    const prevAllow = process.env.TELEMETRY_ALLOW_REGISTRATION;
-    process.env.TELEMETRY_ALLOW_REGISTRATION = "true";
+    const prevAllow = process.env.NETPULSE_ALLOW_REGISTRATION;
+    process.env.NETPULSE_ALLOW_REGISTRATION = "true";
     try {
       const res = await app!.inject({
         method: "POST",
@@ -101,15 +101,15 @@ describe.skipIf(!runDbIntegration)("Marketing API (integration)", () => {
       expect(row?.source).toBe(MarketingSubscriberSource.registration);
       expect(row?.unsubscribed_at).toBeNull();
     } finally {
-      if (prevAllow === undefined) delete process.env.TELEMETRY_ALLOW_REGISTRATION;
-      else process.env.TELEMETRY_ALLOW_REGISTRATION = prevAllow;
+      if (prevAllow === undefined) delete process.env.NETPULSE_ALLOW_REGISTRATION;
+      else process.env.NETPULSE_ALLOW_REGISTRATION = prevAllow;
     }
   });
 
   it("POST /api/auth/register skips subscriber when marketingOptIn is false", async () => {
     const optOutEmail = `optout-${suffix}@test.local`;
-    const prevAllow = process.env.TELEMETRY_ALLOW_REGISTRATION;
-    process.env.TELEMETRY_ALLOW_REGISTRATION = "true";
+    const prevAllow = process.env.NETPULSE_ALLOW_REGISTRATION;
+    process.env.NETPULSE_ALLOW_REGISTRATION = "true";
     try {
       const res = await app!.inject({
         method: "POST",
@@ -126,8 +126,8 @@ describe.skipIf(!runDbIntegration)("Marketing API (integration)", () => {
       expect(row).toBeNull();
     } finally {
       await prisma.user.deleteMany({ where: { email: optOutEmail } }).catch(() => undefined);
-      if (prevAllow === undefined) delete process.env.TELEMETRY_ALLOW_REGISTRATION;
-      else process.env.TELEMETRY_ALLOW_REGISTRATION = prevAllow;
+      if (prevAllow === undefined) delete process.env.NETPULSE_ALLOW_REGISTRATION;
+      else process.env.NETPULSE_ALLOW_REGISTRATION = prevAllow;
     }
   });
 });

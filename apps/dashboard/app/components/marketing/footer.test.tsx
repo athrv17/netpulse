@@ -2,7 +2,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { Footer } from "./footer";
 
-vi.mock("./MarketingSubscribeForm", () => ({ MarketingSubscribeForm: () => null }));
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();

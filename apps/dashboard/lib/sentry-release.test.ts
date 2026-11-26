@@ -31,7 +31,7 @@ describe("dashboard Sentry release", () => {
   it("uses the newest versioned CHANGELOG section, skipping Unreleased", () => {
     expect(latestChangelogVersion(CHANGELOG)).toBe("1.18.3");
     expect(dashboardSentryReleaseFromChangelog(CHANGELOG)).toBe(
-      "telemetry-tracker-dashboard@1.18.3"
+      "netpulse-dashboard@1.18.3"
     );
   });
 
@@ -46,15 +46,15 @@ describe("dashboard Sentry release", () => {
     const { join } = await import("node:path");
     const real = readFileSync(join(__dirname, "..", "..", "..", "CHANGELOG.md"), "utf8");
     expect(dashboardSentryReleaseFromChangelog(real)).toMatch(
-      /^telemetry-tracker-dashboard@\d+\.\d+\.\d+$/
+      /^netpulse-dashboard@\d+\.\d+\.\d+$/
     );
   });
 
   it("sets release on Sentry init options only when present", () => {
-    vi.stubEnv("TT_SENTRY_RELEASE", "  telemetry-tracker-dashboard@1.18.3  ");
-    expect(getDashboardSentryRelease()).toBe("telemetry-tracker-dashboard@1.18.3");
+    vi.stubEnv("TT_SENTRY_RELEASE", "  netpulse-dashboard@1.18.3  ");
+    expect(getDashboardSentryRelease()).toBe("netpulse-dashboard@1.18.3");
     expect(sentryInitOptions("https://public@o1.ingest.de.sentry.io/1").release).toBe(
-      "telemetry-tracker-dashboard@1.18.3"
+      "netpulse-dashboard@1.18.3"
     );
 
     vi.stubEnv("TT_SENTRY_RELEASE", "");

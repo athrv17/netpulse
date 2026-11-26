@@ -1,6 +1,6 @@
 /** Overview Performance card helpers — Web Vitals snapshot (#197). */
 
-import { rateWebVital, type WebVitalRating } from "@telemetry-tracker/core";
+import { rateWebVital, type WebVitalRating } from "@netpulse/core";
 import {
   scopeForPerformanceEventsDrillDown,
   type DashboardListScope,

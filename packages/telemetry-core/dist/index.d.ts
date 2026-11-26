@@ -27,7 +27,7 @@ export type TelemetryConfig = {
     /**
      * Optional client-side PII scrubbing before send (default off).
      * Complements server ingest scrubbing — never rely on this alone.
-     * See https://github.com/Telemetry-Tracker/telemetry-tracker/blob/develop/docs/PII-SCRUBBING.md
+     * See https://github.com/athrv17/netpulse/blob/develop/docs/PII-SCRUBBING.md
      */
     piiScrub?: TelemetryPiiScrubConfig;
 };

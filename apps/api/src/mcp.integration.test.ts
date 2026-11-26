@@ -13,13 +13,13 @@ describe.skipIf(!dbTests)("MCP database and running endpoint", () => {
   let org: string, otherOrg: string, user: string, viewer: string, session: string, viewerSession: string;
   let project: string, sibling: string, foreign: string, issue: string, event: string, foreignIssue: string;
   let secret: string, tokenId: string, url: string;
-  const previousEnabled = process.env.TELEMETRY_MCP_ENABLED;
-  const previousScrub = process.env.TELEMETRY_INGEST_PII_SCRUB;
+  const previousEnabled = process.env.NETPULSE_MCP_ENABLED;
+  const previousScrub = process.env.NETPULSE_INGEST_PII_SCRUB;
   const headers = () => ({ authorization: `Bearer ${session}`, "x-project-id": project });
   const create = (body: unknown, customHeaders = headers()) => app.inject({ method: "POST", url: "/api/project/agent-tokens", headers: customHeaders, payload: body as object });
   const rpc = (token: string, name = "list_projects", args: object = {}) => app.inject({ method: "POST", url: "/mcp", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", accept: "application/json, text/event-stream" }, payload: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } } });
   beforeAll(async () => {
-    process.env.TELEMETRY_MCP_ENABLED = "true"; process.env.TELEMETRY_INGEST_PII_SCRUB = "true";
+    process.env.NETPULSE_MCP_ENABLED = "true"; process.env.NETPULSE_INGEST_PII_SCRUB = "true";
     org = (await prisma.organization.create({ data: { name: "MCP integration" } })).id;
     otherOrg = (await prisma.organization.create({ data: { name: "MCP other" } })).id;
     user = (await prisma.user.create({ data: { email: `${randomUUID()}@example.com`, password_hash: "unused" } })).id;
@@ -45,8 +45,8 @@ describe.skipIf(!dbTests)("MCP database and running endpoint", () => {
     if (otherOrg) await prisma.organization.delete({ where: { id: otherOrg } });
     if (user) await prisma.user.delete({ where: { id: user } });
     if (viewer) await prisma.user.delete({ where: { id: viewer } });
-    if (previousEnabled === undefined) delete process.env.TELEMETRY_MCP_ENABLED; else process.env.TELEMETRY_MCP_ENABLED = previousEnabled;
-    if (previousScrub === undefined) delete process.env.TELEMETRY_INGEST_PII_SCRUB; else process.env.TELEMETRY_INGEST_PII_SCRUB = previousScrub;
+    if (previousEnabled === undefined) delete process.env.NETPULSE_MCP_ENABLED; else process.env.NETPULSE_MCP_ENABLED = previousEnabled;
+    if (previousScrub === undefined) delete process.env.NETPULSE_INGEST_PII_SCRUB; else process.env.NETPULSE_INGEST_PII_SCRUB = previousScrub;
   });
   it("stores only hashes, defaults to one project and expires in 90 days", async () => {
     const token = await prisma.mcpReadToken.findUniqueOrThrow({ where: { id: tokenId } });
@@ -105,9 +105,9 @@ describe.skipIf(!dbTests)("MCP database and running endpoint", () => {
     expect(JSON.parse(missing.result.content[0].text).data.items).toHaveLength(0);
   });
   it("disables MCP by default and when scrubbing is off", async () => {
-    delete process.env.TELEMETRY_MCP_ENABLED; expect((await rpc(secret)).statusCode).toBe(404);
-    process.env.TELEMETRY_MCP_ENABLED = "true"; process.env.TELEMETRY_INGEST_PII_SCRUB = "false"; expect((await rpc(secret)).statusCode).toBe(404);
-    process.env.TELEMETRY_INGEST_PII_SCRUB = "true";
+    delete process.env.NETPULSE_MCP_ENABLED; expect((await rpc(secret)).statusCode).toBe(404);
+    process.env.NETPULSE_MCP_ENABLED = "true"; process.env.NETPULSE_INGEST_PII_SCRUB = "false"; expect((await rpc(secret)).statusCode).toBe(404);
+    process.env.NETPULSE_INGEST_PII_SCRUB = "true";
     expect((await app.inject({ method: "GET", url: "/mcp" })).statusCode).toBe(405);
   });
   it("ends access immediately on membership loss or project archive", async () => {

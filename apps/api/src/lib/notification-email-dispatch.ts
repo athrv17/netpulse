@@ -465,8 +465,8 @@ export async function sendOrganizationInviteEmail(
   const item: DashboardNotificationItem = {
     id: notificationKey,
     type: "team",
-    title: "You're invited to Telemetry Tracker",
-    body: "You were invited to join an organization on Telemetry Tracker.",
+    title: "You're invited to NetPulse",
+    body: "You were invited to join an organization on NetPulse.",
     occurredAt: new Date().toISOString(),
     href: `/register?invite=${encodeURIComponent(invite.token)}`,
   };

@@ -9,19 +9,19 @@ import {
   workspaceCookiesDependOnConsent,
   type CookieConsentChoice,
 } from "@/lib/cookie-consent";
-import { TELEMETRY_ORG_COOKIE } from "@/lib/dashboard-org";
-import { TELEMETRY_PROJECT_COOKIE } from "@/lib/dashboard-project";
+import { NETPULSE_ORG_COOKIE } from "@/lib/dashboard-org";
+import { NETPULSE_PROJECT_COOKIE } from "@/lib/dashboard-project";
 
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
 async function readDashboardProjectCookieValue(): Promise<string | undefined> {
-  const v = (await cookies()).get(TELEMETRY_PROJECT_COOKIE)?.value?.trim();
+  const v = (await cookies()).get(NETPULSE_PROJECT_COOKIE)?.value?.trim();
   if (v && UUID_RE.test(v)) return v.toLowerCase();
   return undefined;
 }
 
 async function readDashboardOrganizationCookieValue(): Promise<string | undefined> {
-  const v = (await cookies()).get(TELEMETRY_ORG_COOKIE)?.value?.trim();
+  const v = (await cookies()).get(NETPULSE_ORG_COOKIE)?.value?.trim();
   if (v && UUID_RE.test(v)) return v.toLowerCase();
   return undefined;
 }

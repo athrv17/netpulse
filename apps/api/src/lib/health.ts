@@ -28,7 +28,7 @@ export function isHealthDetailedEnabled(): boolean {
 
 /** Deploy tag or build-time release version — safe for public `/health`. */
 export function resolveApiVersion(): string {
-  const fromEnv = process.env.TELEMETRY_API_VERSION?.trim();
+  const fromEnv = process.env.NETPULSE_API_VERSION?.trim();
   if (fromEnv) return fromEnv;
   return API_VERSION;
 }

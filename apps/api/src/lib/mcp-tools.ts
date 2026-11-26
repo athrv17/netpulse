@@ -41,7 +41,7 @@ function issueSummary(group: {
   };
 }
 export function buildMcpServer(auth: McpAuth) {
-  const server = new McpServer({ name: "telemetry-tracker", version: "1.0.0" }, { instructions: MCP_INSTRUCTIONS });
+  const server = new McpServer({ name: "netpulse", version: "1.0.0" }, { instructions: MCP_INSTRUCTIONS });
   const run = async (name: string, fn: () => Promise<unknown>) => {
     // Re-check credential validity and current membership for every HTTP request in the route.
     await prisma.mcpReadToken.update({ where: { id: auth.token.id }, data: { last_tool: name } });

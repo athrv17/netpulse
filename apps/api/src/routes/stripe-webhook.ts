@@ -344,7 +344,7 @@ async function processStripeEvent(
             await prisma.organizationAuditEvent.create({
               data: {
                 organization_id: org.id,
-                actor_email: "system@telemetry-tracker.com",
+                actor_email: "system@netpulse.local",
                 action: AUDIT_ACTIONS.AFFILIATE_DISPUTE_CREATED,
                 target: `Stripe dispute ${dispute.id} for charge ${chargeId}`,
               },

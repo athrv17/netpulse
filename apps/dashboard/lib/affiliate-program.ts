@@ -125,7 +125,7 @@ export const AFFILIATE_DEEP_LINK_DESTINATIONS = [
   { path: "/register", label: "Sign up" },
 ] as const;
 
-/** `https://telemetry-tracker.com/<path>?ref=<code>` (code lowercased; existing query preserved). */
+/** `http://localhost:3000/<path>?ref=<code>` (code lowercased; existing query preserved). */
 export function affiliateReferralUrl(code: string, path = "/"): string {
   const url = new URL(path, AFFILIATE_LINK_ORIGIN);
   url.searchParams.set("ref", code.trim().toLowerCase());

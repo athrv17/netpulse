@@ -61,7 +61,7 @@ export function ErrorPageShell({
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-3xl flex-col px-6">
         <header className="flex items-center justify-between py-6">
-          <Link href="/" aria-label="Telemetry Tracker home">
+          <Link href="/" aria-label="NetPulse home">
             <Logo />
           </Link>
           <Link
@@ -100,7 +100,7 @@ export function ErrorPageShell({
         </div>
 
         <footer className="flex flex-col gap-2 border-t border-border py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Telemetry Tracker</p>
+          <p>© {new Date().getFullYear()} NetPulse</p>
           <p className="font-mono">incident logged · trace_id {traceId ?? "pending"}</p>
         </footer>
       </div>

@@ -138,7 +138,7 @@ function kindMeta(kind: NotificationEmailKind): KindMeta {
         badgeBg: COLORS.brandSoft,
         badgeFg: COLORS.brand,
         cta: "Open dashboard",
-        footer: "You received this from Telemetry Tracker.",
+        footer: "You received this from NetPulse.",
       };
   }
 }
@@ -158,7 +158,7 @@ export function buildNotificationEmailSubject(
             ? "Quota exceeded"
             : kind === "custom_alert"
               ? "Alert"
-              : "Telemetry Tracker";
+              : "NetPulse";
   return `[${prefix}] ${item.title}`;
 }
 
@@ -172,7 +172,7 @@ export function buildNotificationEmailHtml(options: {
   const meta = kindMeta(kind);
   if (item.id.startsWith("team:invite:")) {
     meta.cta = "Accept invite";
-    meta.footer = "You were invited to join an organization on Telemetry Tracker.";
+    meta.footer = "You were invited to join an organization on NetPulse.";
   }
   const origin = dashboardOrigin?.replace(/\/$/, "") ?? null;
   const link = absoluteHref(item.href, origin);

@@ -1,3 +1,4 @@
+import "../lib/env-compat.js";
 /**
  * CLI: `pnpm --filter api brief-worker [-- --once]`
  * Requires `DATABASE_URL` and private brief service configuration.
@@ -18,10 +19,10 @@ Options:
 
 Environment:
   DATABASE_URL
-  TELEMETRY_AI_BRIEF_URL
-  TELEMETRY_AI_BRIEF_SECRET
-  TELEMETRY_AI_BRIEF_WORKER_TOTAL_BUDGET_MS (default 60000)
-  TELEMETRY_AI_BRIEF_WORKER_ATTEMPT_TIMEOUT_MS (default 60000)
+  NETPULSE_AI_BRIEF_URL
+  NETPULSE_AI_BRIEF_SECRET
+  NETPULSE_AI_BRIEF_WORKER_TOTAL_BUDGET_MS (default 60000)
+  NETPULSE_AI_BRIEF_WORKER_ATTEMPT_TIMEOUT_MS (default 60000)
   BRIEF_WORKER_POLL_MS (default 1000)
 `);
   process.exit(0);

@@ -20,8 +20,8 @@ describe.skipIf(!runDbIntegration)("Auth and RBAC (integration)", () => {
   let prevTelemetryProjectId: string | undefined;
 
   beforeAll(async () => {
-    prevTelemetryProjectId = process.env.TELEMETRY_PROJECT_ID;
-    delete process.env.TELEMETRY_PROJECT_ID;
+    prevTelemetryProjectId = process.env.NETPULSE_PROJECT_ID;
+    delete process.env.NETPULSE_PROJECT_ID;
 
     const suffix = randomBytes(8).toString("hex");
     emailViewer = `viewer-${suffix}@test.local`;
@@ -91,8 +91,8 @@ describe.skipIf(!runDbIntegration)("Auth and RBAC (integration)", () => {
     if (testEmails.length > 0) {
       await prisma.user.deleteMany({ where: { email: { in: testEmails } } }).catch(() => {});
     }
-    if (prevTelemetryProjectId === undefined) delete process.env.TELEMETRY_PROJECT_ID;
-    else process.env.TELEMETRY_PROJECT_ID = prevTelemetryProjectId;
+    if (prevTelemetryProjectId === undefined) delete process.env.NETPULSE_PROJECT_ID;
+    else process.env.NETPULSE_PROJECT_ID = prevTelemetryProjectId;
   });
 
   it("POST /api/auth/login rejects wrong password with 401", async () => {
@@ -425,9 +425,9 @@ describe.skipIf(!runDbIntegration)("Auth and RBAC (integration)", () => {
 
   it("GET /api/errors returns 401 without session in production", async () => {
     const prevNodeEnv = process.env.NODE_ENV;
-    const prevAllowReads = process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS;
+    const prevAllowReads = process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS;
     process.env.NODE_ENV = "production";
-    delete process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS;
+    delete process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS;
 
     try {
       const res = await app!.inject({
@@ -441,8 +441,8 @@ describe.skipIf(!runDbIntegration)("Auth and RBAC (integration)", () => {
     } finally {
       if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = prevNodeEnv;
-      if (prevAllowReads === undefined) delete process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS;
-      else process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS = prevAllowReads;
+      if (prevAllowReads === undefined) delete process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS;
+      else process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS = prevAllowReads;
     }
   });
 

@@ -76,8 +76,8 @@ function remainingBudgetMs(startedAt: number, totalBudgetMs: number): number {
 export function resolveBriefAiClientConfigFromEnv(
   env: NodeJS.ProcessEnv = process.env
 ): BriefAiEnvResolution {
-  const baseUrl = env.TELEMETRY_AI_BRIEF_URL?.trim();
-  const secretEncoded = env.TELEMETRY_AI_BRIEF_SECRET?.trim();
+  const baseUrl = env.NETPULSE_AI_BRIEF_URL?.trim();
+  const secretEncoded = env.NETPULSE_AI_BRIEF_SECRET?.trim();
   if (!baseUrl) {
     return { ok: false, code: "unconfigured" };
   }
@@ -225,8 +225,8 @@ export async function postWorkspaceBriefFromEnv(
       reason: "unconfigured",
       message:
         resolved.code === "misconfigured"
-          ? "TELEMETRY_AI_BRIEF_SECRET is missing or invalid"
-          : "TELEMETRY_AI_BRIEF_URL is not configured",
+          ? "NETPULSE_AI_BRIEF_SECRET is missing or invalid"
+          : "NETPULSE_AI_BRIEF_URL is not configured",
       attempts: 0,
       latencyMs: 0,
     };

@@ -984,7 +984,7 @@ model AffiliateApplication {
   /// application per normalized email (repeat submissions dedupe onto the existing row).
   pending_email_key String?    @unique @map("pending_email_key")
   website_url       String     @map("website_url")
-  /// Short answer: how / where the applicant will promote Telemetry Tracker.
+  /// Short answer: how / where the applicant will promote NetPulse.
   promotion_plan    String     @map("promotion_plan")
   /// Version label of the affiliate terms the applicant accepted (e.g. 2026-10-06).
   terms_version     String     @map("terms_version")

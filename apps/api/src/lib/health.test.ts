@@ -9,20 +9,20 @@ import {
 } from "./health.js";
 
 describe("resolveApiVersion", () => {
-  const prev = process.env.TELEMETRY_API_VERSION;
+  const prev = process.env.NETPULSE_API_VERSION;
 
   afterEach(() => {
-    if (prev === undefined) delete process.env.TELEMETRY_API_VERSION;
-    else process.env.TELEMETRY_API_VERSION = prev;
+    if (prev === undefined) delete process.env.NETPULSE_API_VERSION;
+    else process.env.NETPULSE_API_VERSION = prev;
   });
 
-  it("prefers TELEMETRY_API_VERSION when set", () => {
-    process.env.TELEMETRY_API_VERSION = "1.6.2";
+  it("prefers NETPULSE_API_VERSION when set", () => {
+    process.env.NETPULSE_API_VERSION = "1.6.2";
     expect(resolveApiVersion()).toBe("1.6.2");
   });
 
   it("uses build-time API_VERSION when env is unset", () => {
-    delete process.env.TELEMETRY_API_VERSION;
+    delete process.env.NETPULSE_API_VERSION;
     expect(resolveApiVersion()).toBe(API_VERSION);
     expect(API_VERSION).toMatch(/^\d+\.\d+\.\d+$|^dev$/);
   });
@@ -57,16 +57,16 @@ describe("health env flags", () => {
 describe("buildHealthResponse", () => {
   const prevDb = process.env.HEALTH_CHECK_DATABASE;
   const prevDetailed = process.env.HEALTH_DETAILED;
-  const prevVersion = process.env.TELEMETRY_API_VERSION;
+  const prevVersion = process.env.NETPULSE_API_VERSION;
   const prevKey = process.env.RESEND_API_KEY;
-  const prevFrom = process.env.TELEMETRY_EMAIL_FROM;
+  const prevFrom = process.env.NETPULSE_EMAIL_FROM;
 
   beforeEach(() => {
     delete process.env.HEALTH_CHECK_DATABASE;
     delete process.env.HEALTH_DETAILED;
-    process.env.TELEMETRY_API_VERSION = "1.6.2-test";
+    process.env.NETPULSE_API_VERSION = "1.6.2-test";
     delete process.env.RESEND_API_KEY;
-    delete process.env.TELEMETRY_EMAIL_FROM;
+    delete process.env.NETPULSE_EMAIL_FROM;
   });
 
   afterEach(() => {
@@ -74,12 +74,12 @@ describe("buildHealthResponse", () => {
     else process.env.HEALTH_CHECK_DATABASE = prevDb;
     if (prevDetailed === undefined) delete process.env.HEALTH_DETAILED;
     else process.env.HEALTH_DETAILED = prevDetailed;
-    if (prevVersion === undefined) delete process.env.TELEMETRY_API_VERSION;
-    else process.env.TELEMETRY_API_VERSION = prevVersion;
+    if (prevVersion === undefined) delete process.env.NETPULSE_API_VERSION;
+    else process.env.NETPULSE_API_VERSION = prevVersion;
     if (prevKey === undefined) delete process.env.RESEND_API_KEY;
     else process.env.RESEND_API_KEY = prevKey;
-    if (prevFrom === undefined) delete process.env.TELEMETRY_EMAIL_FROM;
-    else process.env.TELEMETRY_EMAIL_FROM = prevFrom;
+    if (prevFrom === undefined) delete process.env.NETPULSE_EMAIL_FROM;
+    else process.env.NETPULSE_EMAIL_FROM = prevFrom;
   });
 
   function mockPrisma(
@@ -160,7 +160,7 @@ describe("buildHealthResponse", () => {
     process.env.HEALTH_DETAILED = "true";
     process.env.HEALTH_CHECK_DATABASE = "true";
     process.env.RESEND_API_KEY = "re_secret";
-    process.env.TELEMETRY_EMAIL_FROM = "Telemetry <noreply@example.com>";
+    process.env.NETPULSE_EMAIL_FROM = "Telemetry <noreply@example.com>";
     const { body } = await buildHealthResponse(mockPrisma(async () => 1));
     const serialized = JSON.stringify(body);
     expect(serialized).not.toContain("re_secret");

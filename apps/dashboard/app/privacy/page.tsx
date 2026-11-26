@@ -4,10 +4,10 @@ import { PrivacyPageContent } from "@/app/components/marketing/privacy/PrivacyPa
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Telemetry Tracker handles personal data when you self-host — written for humans, not lawyers.",
+    "How NetPulse handles personal data when you self-host — written for humans, not lawyers.",
   alternates: { canonical: "./" },
   openGraph: {
-    title: "Privacy Policy — Telemetry Tracker",
+    title: "Privacy Policy — NetPulse",
     description:
       "What the product can process, where it lives when self-hosted, and the controls you have.",
   },

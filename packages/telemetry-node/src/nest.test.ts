@@ -12,7 +12,7 @@ import {
   type NestMiddleware,
 } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { shutdown as coreShutdown } from "@telemetry-tracker/core";
+import { shutdown as coreShutdown } from "@netpulse/core";
 import { captureNestException, init, middleware, TelemetryInterceptor } from "./index.js";
 
 // Real Nest 11 + Express app. Decorators are applied by hand so the test needs no
@@ -148,7 +148,7 @@ describe("Nest middleware URL (#921)", () => {
   });
 });
 
-// Compile-time check (pnpm --filter @telemetry-tracker/node typecheck): the SDK types must fit
+// Compile-time check (pnpm --filter @netpulse/node typecheck): the SDK types must fit
 // Nest's own interfaces, otherwise `app.useGlobalInterceptors(new TelemetryInterceptor())` fails
 // to compile in user apps.
 import type { ArgumentsHost, NestInterceptor } from "@nestjs/common";

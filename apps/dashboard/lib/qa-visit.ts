@@ -1,16 +1,16 @@
 /**
- * QA / probe visits (same rules as tacko.io `isQaVisit`): `?qa=1`, `utm_source=qa…`, or a `TackoQA` user agent.
+ * QA / probe visits : `?qa=1`, `utm_source=qa…`, or a `NetPulseQA` user agent.
  * Remembered with a first-party `qa=1` cookie (30 days) and for the tab, so all hits get `traffic_type=internal`.
  * Client-only; called only after analytics consent (from GoogleAnalytics).
  */
 export const QA_COOKIE_NAME = "qa";
 export const QA_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const QA_SESSION_KEY = "tt-qa";
-const HOSTED_DOMAIN = "telemetry-tracker.com";
+const HOSTED_DOMAIN = "localhost:3000";
 
 export function isQaSignal(search: string, userAgent: string): boolean {
   const p = new URLSearchParams(search);
-  return /TackoQA/.test(userAgent) || p.get("qa") === "1" || /^qa(_|$)/.test(p.get("utm_source") || "");
+  return /NetPulseQA/.test(userAgent) || p.get("qa") === "1" || /^qa(_|$)/.test(p.get("utm_source") || "");
 }
 
 export function qaCookieString(hostname: string, protocol: string): string {

@@ -11,7 +11,7 @@ export default function CheckInsDocsPage() {
     <pre><code>{'curl -fsS --retry 3 --retry-all-errors -m 10 "$TT_CHECKIN_URL"'}</code></pre>
     <h2>Schedules and deadlines</h2><p>Intervals are at least five minutes. Cron uses five fields and an IANA time zone, default UTC. Spring-forward missing times move to the next valid hour; the repeated fall-back wall-clock hour runs once, following cron-parser. Select the same zone as your scheduler. A completion up to 60 seconds early (or grace if smaller) satisfies the approaching slot. Grace is added to the next due time. Detection can take another evaluator period (five minutes). Optional maximum runtime requires /start and times out runs without a finish. New/resumed monitors arm on the first signal.</p>
     <p>Failures and misses send one down alert per outage; success sends one recovery. Paused monitors keep history without changing status. The evaluator defers overdue work after a stale sweep or once during a global ping gap to reduce false alerts during TT outages.</p>
-    <h2>Node and Vercel Cron</h2><pre><code>{`import { withCheckIn } from '@telemetry-tracker/node';
+    <h2>Node and Vercel Cron</h2><pre><code>{`import { withCheckIn } from '@netpulse/node';
 await withCheckIn(process.env.TT_CHECKIN_URL!, () => backup(), {
   monitorName: 'Nightly backup',
 });`}</code></pre><p>The helper sends start/ok/fail, preserves job results and reports thrown errors with monitor context when the SDK is initialized. Check-in network failures do not fail the job. For Vercel, protect your cron route with CRON_SECRET before invoking the helper; store TT_CHECKIN_URL in environment secrets and use UTC for the monitor. See the <Link href="/monitoring/nextjs/vercel-cron-jobs" className="text-brand hover:underline">full Vercel guide</Link> for complete Next.js setup, serverless-safe patterns, grace settings and troubleshooting.</p>
@@ -28,6 +28,6 @@ steps:
       if [ "$JOB_STATUS" = success ]; then suffix=0; fi
       curl -fsS --retry 3 --retry-all-errors -m 10 "$TT_CHECKIN_URL/$suffix"`}</code></pre>
     <h2>Limits and self-hosting</h2><p>Limits are 12 requests/minute per monitor and 600/minute per project, per API process. History follows plan retention and keeps at most 1,000 rows per monitor. Self-hosters must set CHECKIN_ENCRYPTION_KEY (32 random bytes as hex), preserve it with database backups, and run node dist/jobs/run-alert-rules-evaluator.js every five minutes. Run the existing webhook worker for webhook/chat alerts. /health and the dashboard report evaluator health. Set CHECKIN_PUBLIC_BASE_URL on the dashboard when API_URL is internal. Redact URLs in reverse proxy/CDN logs.</p>
-    <p><a href="https://github.com/Telemetry-Tracker/telemetry-tracker/blob/develop/docs/CHECK-INS.md">Complete curl, GitHub Actions and authenticated Vercel recipes and operational details</a></p>
+    <p><a href="https://github.com/athrv17/netpulse/blob/develop/docs/CHECK-INS.md">Complete curl, GitHub Actions and authenticated Vercel recipes and operational details</a></p>
   </DocsArticle>;
 }

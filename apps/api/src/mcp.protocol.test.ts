@@ -26,7 +26,7 @@ vi.mock("./lib/db.js", () => {
 describe("running stateless MCP endpoint with SDK (mocked database)", () => {
   const app = Fastify(); let url: string; let credential: string;
   beforeAll(async () => {
-    vi.stubEnv("TELEMETRY_MCP_ENABLED", "true"); vi.stubEnv("TELEMETRY_INGEST_PII_SCRUB", "true");
+    vi.stubEnv("NETPULSE_MCP_ENABLED", "true"); vi.stubEnv("NETPULSE_INGEST_PII_SCRUB", "true");
     const minted = mintReadToken(); credential = minted.token;
     fixture.token = { id: randomUUID(), public_id: minted.publicId, secret_hash: minted.secretHash, organization_id: randomUUID(), created_by_user_id: randomUUID(), project_ids: [fixture.project], expires_at: new Date(Date.now() + 86400_000), organization: { deleted_at: null, plan_tier: "FREE" } };
     await app.register(mcpRoutes); url = await app.listen({ host: "127.0.0.1", port: 0 });

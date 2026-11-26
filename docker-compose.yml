@@ -1,6 +1,6 @@
 # Local dev: Postgres only. For production-style retention scheduling, run a cron or a small
 # sidecar on the same host as the API, for example (adjust paths and DATABASE_URL):
-#   0 3 * * * cd /path/to/telemetry-tracker && DATABASE_URL=... pnpm --filter api retention
+#   0 3 * * * cd /path/to/netpulse && DATABASE_URL=... pnpm --filter api retention
 # Or use a scheduler service (Railway Cron, Kubernetes CronJob, systemd timer).
 
 services:
@@ -13,7 +13,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: telemetry
     volumes:
-      - telemetry_pgdata:/var/lib/postgresql/data
+      - netpulse_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d telemetry"]
       interval: 5s
@@ -21,4 +21,4 @@ services:
       retries: 10
 
 volumes:
-  telemetry_pgdata:
+  netpulse_pgdata:

@@ -66,7 +66,7 @@ New migrations in this release:
 
 ### SDK compatibility
 
-- Platform v1.2.x works with \`@telemetry-tracker/*\` **>= 1.2.0**
+- Platform v1.2.x works with \`@netpulse/*\` **>= 1.2.0**
 
 ---
 
@@ -140,7 +140,7 @@ describe("parseChangelog", () => {
     expect(sdk.blocks).toEqual([
       {
         type: "list",
-        items: ["Platform v1.2.x works with `@telemetry-tracker/*` **>= 1.2.0**"],
+        items: ["Platform v1.2.x works with `@netpulse/*` **>= 1.2.0**"],
       },
     ]);
   });
@@ -170,8 +170,8 @@ Intro paragraph.
   });
 
   it("resolves changelog link targets", () => {
-    expect(resolveChangelogLinkHref("https://telemetry-tracker.com")).toEqual({
-      href: "https://telemetry-tracker.com",
+    expect(resolveChangelogLinkHref("http://localhost:3000")).toEqual({
+      href: "http://localhost:3000",
       external: true,
     });
     expect(resolveChangelogLinkHref("/docs/hosted-cloud")).toEqual({
@@ -179,7 +179,7 @@ Intro paragraph.
       external: false,
     });
     expect(resolveChangelogLinkHref("docs/RELEASE.md#v100-2026-06-26")).toEqual({
-      href: "https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/docs/RELEASE.md#v100-2026-06-26",
+      href: "https://github.com/athrv17/netpulse/blob/main/docs/RELEASE.md#v100-2026-06-26",
       external: true,
     });
   });

@@ -1,6 +1,6 @@
 # Alert webhooks
 
-Project-scoped HTTPS destinations receive a POST when Telemetry Tracker fires an alert
+Project-scoped HTTPS destinations receive a POST when NetPulse fires an alert
 (`ERROR_SPIKE`, `QUOTA_NEAR`, `QUOTA_EXCEEDED`, `ALERT_RULE`) via `fireProjectAlert`.
 Configurable rules and destination binding: [ALERT-RULES.md](./ALERT-RULES.md).
 

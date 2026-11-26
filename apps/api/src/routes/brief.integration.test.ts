@@ -16,7 +16,7 @@ const TEST_SECRET_B64 = Buffer.alloc(32, 7).toString("base64");
 
 const aiRepoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../../../../telemetry-tracker-ai"
+  "../../../../../netpulse-ai"
 );
 
 async function startAiStub(): Promise<{ app: FastifyInstance; baseUrl: string }> {
@@ -54,8 +54,8 @@ describe.skipIf(!runBriefIntegration || !runDbIntegration)(
     beforeAll(async () => {
       const stub = await startAiStub();
       aiApp = stub.app;
-      process.env.TELEMETRY_AI_BRIEF_URL = stub.baseUrl;
-      process.env.TELEMETRY_AI_BRIEF_SECRET = TEST_SECRET_B64;
+      process.env.NETPULSE_AI_BRIEF_URL = stub.baseUrl;
+      process.env.NETPULSE_AI_BRIEF_SECRET = TEST_SECRET_B64;
 
       email = `brief-${suffix}@test.local`;
       const org = await prisma.organization.create({
@@ -106,8 +106,8 @@ describe.skipIf(!runBriefIntegration || !runDbIntegration)(
       if (email) {
         await prisma.user.deleteMany({ where: { email } }).catch(() => {});
       }
-      delete process.env.TELEMETRY_AI_BRIEF_URL;
-      delete process.env.TELEMETRY_AI_BRIEF_SECRET;
+      delete process.env.NETPULSE_AI_BRIEF_URL;
+      delete process.env.NETPULSE_AI_BRIEF_SECRET;
     });
 
     it("returns unavailable fallback before the worker completes a job", async () => {

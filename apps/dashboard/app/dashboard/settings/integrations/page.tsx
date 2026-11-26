@@ -31,7 +31,7 @@ export default async function IntegrationsSettingsPage() {
       <>
         <SettingsPageHeader
           title="Integrations"
-          description="Connect Telemetry Tracker to your toolchain."
+          description="Connect NetPulse to your toolchain."
         />
         <ErrorState message="No organization selected. Create or join an organization first." />
       </>
@@ -47,7 +47,7 @@ export default async function IntegrationsSettingsPage() {
       <>
         <SettingsPageHeader
           title="Integrations"
-          description="Connect Telemetry Tracker to your toolchain."
+          description="Connect NetPulse to your toolchain."
         />
         <ErrorState message={loaded.error} />
       </>

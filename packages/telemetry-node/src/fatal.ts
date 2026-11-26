@@ -1,4 +1,4 @@
-import { toReportableError } from "@telemetry-tracker/core";
+import { toReportableError } from "@netpulse/core";
 
 /** Bound how long a crashing process waits for the error ingest request. */
 export const FATAL_FLUSH_TIMEOUT_MS = 2000;

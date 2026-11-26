@@ -6,7 +6,7 @@ import { getCookieConsentChoiceFromCookies } from "@/lib/cookie-consent-server";
 export const metadata: Metadata = {
   title: "Create account",
   description:
-    "Create a Telemetry Tracker account and start tracking errors, events, and sessions in minutes.",
+    "Create a NetPulse account and start tracking errors, events, and sessions in minutes.",
   robots: { index: false, follow: true },
 };
 

@@ -147,7 +147,7 @@ export function DashboardSidebar({
               href="/dashboard/overview"
               onClick={onClose}
               className="min-w-0"
-              aria-label="Telemetry Tracker"
+              aria-label="NetPulse"
             >
               <Logo className="[&_img]:h-6 [&_img]:w-6 [&_span]:text-[13px]" />
             </Link>

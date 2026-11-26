@@ -82,7 +82,7 @@ export function ConnectApplicationClient({
   const [step, setStep] = useState<Step>(initialStep);
   const [name, setName] = useState(resumed?.name ?? "");
   const [framework, setFramework] = useState<ConnectAppFrameworkId | "">(
-    (resumed?.framework as ConnectAppFrameworkId) || "nextjs"
+    (resumed?.framework as ConnectAppFrameworkId) || "node"
   );
   const [app, setApp] = useState<ProjectAppDto | null>(resumed);
   const [apiKey, setApiKey] = useState<string | null>(null);

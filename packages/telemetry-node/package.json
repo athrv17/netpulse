@@ -1,11 +1,11 @@
 {
-  "name": "@telemetry-tracker/node",
+  "name": "@netpulse/node",
   "version": "1.5.0",
-  "description": "Telemetry Tracker SDK for Node.js: global error handlers, request middleware.",
+  "description": "NetPulse SDK for Node.js: global error handlers, request middleware.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Telemetry-Tracker/telemetry-tracker.git",
+    "url": "https://github.com/athrv17/netpulse.git",
     "directory": "packages/telemetry-node"
   },
   "type": "module",
@@ -24,8 +24,7 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "typecheck": "tsc -p tsconfig.test.json",
-    "test": "tsc -p tsconfig.test.json && vitest run",
-    "prepublishOnly": "node ../../scripts/assert-sdk-publish-context.mjs && pnpm run build"
+    "test": "tsc -p tsconfig.test.json && vitest run"
   },
   "keywords": [
     "telemetry",
@@ -35,7 +34,7 @@
     "middleware"
   ],
   "dependencies": {
-    "@telemetry-tracker/core": "workspace:*"
+    "@netpulse/core": "workspace:*"
   },
   "devDependencies": {
     "@nestjs/common": "^11",
@@ -46,5 +45,6 @@
     "rxjs": "^7.8",
     "typescript": "^5.6.3",
     "vitest": "4.1.12"
-  }
+  },
+  "homepage": "https://github.com/athrv17/netpulse"
 }

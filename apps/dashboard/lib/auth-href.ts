@@ -8,7 +8,7 @@ export const DEFAULT_POST_LOGIN_PATH = "/dashboard/overview";
  * Fixed origin used only to resolve relative `next` values. Protocol-relative
  * and absolute URLs change `url.origin` and are rejected.
  */
-const POST_LOGIN_RESOLVE_ORIGIN = "https://telemetry-tracker.invalid";
+const POST_LOGIN_RESOLVE_ORIGIN = "https://netpulse.invalid";
 
 /** Null bytes, C0 controls (incl. tab/CR/LF), DEL, and backslash host tricks. */
 const UNSAFE_NEXT_CHARS = /[\u0000-\u001f\u007f\\]/;

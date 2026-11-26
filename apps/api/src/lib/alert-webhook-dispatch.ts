@@ -1136,7 +1136,7 @@ export async function sendTestWebhook(
     deliveryId,
     projectId,
     rule: "ERROR_SPIKE",
-    title: "Test webhook from Telemetry Tracker",
+    title: "Test webhook from NetPulse",
     body: "This is a sample alert.fired payload so you can verify your endpoint.",
     href: "/dashboard/alerts",
     dedupeKey,

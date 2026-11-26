@@ -1,3 +1,4 @@
+import "./lib/env-compat.js";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { isTransactionalEmailConfigured } from "./lib/email.js";
@@ -46,7 +47,7 @@ try {
   console.log("[api] Listening on", addr ? `${addr.address}:${addr.port}` : `port ${port}`);
   if (process.env.NODE_ENV === "production" && !isTransactionalEmailConfigured()) {
     console.warn(
-      "[api] Transactional email is not configured (RESEND_API_KEY + TELEMETRY_EMAIL_FROM). " +
+      "[api] Transactional email is not configured (RESEND_API_KEY + NETPULSE_EMAIL_FROM). " +
         "Invites, password reset, notifications, and contact form delivery will be disabled."
     );
   }

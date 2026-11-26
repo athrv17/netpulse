@@ -17,10 +17,10 @@ describe("signup attribution sanitization", () => {
   });
   it("stores only an external hostname", () => {
     expect(sanitizeSignupAttribution({ referrer_host: "https://Search.Example/path?email=secret#fragment" }).referrer_host).toBe("search.example");
-    for (const host of ["telemetry-tracker.com", "https://app.telemetry-tracker.com/x", "file://example.com/a"]) {
+    for (const host of ["netpulse.local", "https://app.netpulse.local/x", "file://example.com/a"]) {
       expect(sanitizeSignupAttribution({ referrer_host: host }).referrer_host).toBeNull();
     }
-    expect(sanitizeSignupAttribution({ referrer_host: "telemetry-tracker.com.example.org" }).referrer_host).toBe("telemetry-tracker.com.example.org");
+    expect(sanitizeSignupAttribution({ referrer_host: "netpulse.local.example.org" }).referrer_host).toBe("netpulse.local.example.org");
   });
 });
 
@@ -31,7 +31,7 @@ describe("signup funnel attribution", () => {
     ["https://www.linkedin.com/feed", "social"],
     ["https://example.org/private", "referral"],
     ["https://google.com.attacker.org", "referral"],
-    ["https://telemetry-tracker.com", "unknown"],
+    ["https://netpulse.local", "unknown"],
   ])("classifies %s without retaining the URL", (referrer_host, channel) => {
     expect(sanitizeSignupAttribution({ referrer_host }).signup_channel).toBe(channel);
   });

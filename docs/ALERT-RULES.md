@@ -1,13 +1,13 @@
 # Alert rules
 
-Configurable notification rules per project ([#493](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/493); milestone **v1.15.x — Alert Rules**).
+Configurable notification rules per project ([#493](https://github.com/athrv17/netpulse/issues/493); milestone **v1.15.x — Alert Rules**).
 
 ## Separation of concerns
 
 | Capability | Owns | Does not own |
 | --- | --- | --- |
 | **Alert Rules** (this doc / #493) | When to fire: `Condition[]` (AND), thresholds/windows, cooldown dedupe, opaque `destinationIds` bindings | Provider send logic, channel CRUD, email templates |
-| **Notifications** (v1.14 / [#492](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/492)) | Delivery: Notification Center, email fan-out, Slack/Discord/Teams/Telegram/webhooks via `fireProjectAlert` / enqueue workers | Rule authoring / condition evaluation |
+| **Notifications** (v1.14 / [#492](https://github.com/athrv17/netpulse/issues/492)) | Delivery: Notification Center, email fan-out, Slack/Discord/Teams/Telegram/webhooks via `fireProjectAlert` / enqueue workers | Rule authoring / condition evaluation |
 
 Rules **must not** embed provider-specific send paths. On match they call into existing dispatch (`fireProjectAlert`), which resolves destination ids to email and/or `ProjectWebhook` deliveries.
 
@@ -57,7 +57,7 @@ pnpm --filter api builtin-alert-rules-backfill -- --dry-run
 5. Mixed deploy: old instances fire from `alert_settings` with legacy dedupe keys; new instances prefer SYSTEM rows when present, same keys → `AlertEvent` unique constraint prevents duplicate notifications for the built-in path.
 6. Rollback: re-deploy previous API; SYSTEM rows are skipped by old custom evaluators (`BUILTIN_*` unknown); `alert_settings` JSON still holds thresholds.
 7. Failed projects: backfill logs `FAIL project=…` and increments `failures`; re-run is safe.
-8. Follow-up: remove spike/quota fields from `alert_settings` once dual-write is no longer needed (track separately; parent [#493](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/493) stays open).
+8. Follow-up: remove spike/quota fields from `alert_settings` once dual-write is no longer needed (track separately; parent [#493](https://github.com/athrv17/netpulse/issues/493) stays open).
 
 ## Model
 
@@ -181,7 +181,7 @@ Error tracking cannot see a flow that silently stops: the verification email is 
 1. Track the success:
 
    ```ts
-   import { trackEvent } from "@telemetry-tracker/node"; // or /next, /react-native
+   import { trackEvent } from "@netpulse/node"; // or /next, /react-native
 
    trackEvent("signup_verified");            // after the user confirms their email
    trackEvent("stripe_webhook_processed");   // after the handler actually did the work
@@ -212,12 +212,12 @@ Alerts → **Error spike** / **Ingest quota**: edit SYSTEM AlertRule rows via al
 
 ## Milestone slices (v1.15.x)
 
-Parent vision: [#493](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/493) (prefer leaving parent open as living roadmap). Milestone line shipped through at least **v1.15.5**; prefer small reviewable PRs over a mega-ship.
+Parent vision: [#493](https://github.com/athrv17/netpulse/issues/493) (prefer leaving parent open as living roadmap). Milestone line shipped through at least **v1.15.5**; prefer small reviewable PRs over a mega-ship.
 
 | Slice | Issue | Status |
 | --- | --- | --- |
-| Foundation (this model + ERROR_COUNT + MVP UI) | [#532](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/532) / [PR #531](https://github.com/Telemetry-Tracker/telemetry-tracker/pull/531) | Shipped (v1.15.0) |
-| Dashboard multi-condition / edit UX | [#533](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/533) | Shipped (v1.15.2) |
-| Additional conditions + scheduled evaluation | [#534](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/534) | Shipped (v1.15.2) |
-| Integrate built-in spike/quota into AlertRule | [#535](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/535) | Shipped (v1.15.2) |
-| Release v1.15.0 | [#536](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/536) | Shipped |
+| Foundation (this model + ERROR_COUNT + MVP UI) | [#532](https://github.com/athrv17/netpulse/issues/532) / [PR #531](https://github.com/athrv17/netpulse/pull/531) | Shipped (v1.15.0) |
+| Dashboard multi-condition / edit UX | [#533](https://github.com/athrv17/netpulse/issues/533) | Shipped (v1.15.2) |
+| Additional conditions + scheduled evaluation | [#534](https://github.com/athrv17/netpulse/issues/534) | Shipped (v1.15.2) |
+| Integrate built-in spike/quota into AlertRule | [#535](https://github.com/athrv17/netpulse/issues/535) | Shipped (v1.15.2) |
+| Release v1.15.0 | [#536](https://github.com/athrv17/netpulse/issues/536) | Shipped |

@@ -1,4 +1,4 @@
-import { trackError } from "@telemetry-tracker/core";
+import { trackError } from "@netpulse/core";
 
 /**
  * NestJS integration without a Nest/rxjs dependency (structural types only).

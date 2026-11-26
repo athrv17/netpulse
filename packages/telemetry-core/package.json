@@ -1,11 +1,11 @@
 {
-  "name": "@telemetry-tracker/core",
+  "name": "@netpulse/core",
   "version": "1.6.0",
   "description": "Lightweight telemetry client: events, errors, sessions. Framework-agnostic core.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Telemetry-Tracker/telemetry-tracker.git",
+    "url": "https://github.com/athrv17/netpulse.git",
     "directory": "packages/telemetry-core"
   },
   "type": "module",
@@ -24,8 +24,7 @@
     "build": "node scripts/inject-version.cjs && rm -rf dist && tsc",
     "dev": "tsc --watch",
     "typecheck": "tsc -p tsconfig.test.json",
-    "test": "tsc -p tsconfig.test.json && vitest run",
-    "prepublishOnly": "node ../../scripts/assert-sdk-publish-context.mjs && pnpm run build"
+    "test": "tsc -p tsconfig.test.json && vitest run"
   },
   "keywords": [
     "telemetry",
@@ -41,5 +40,6 @@
   },
   "dependencies": {
     "web-vitals": "^4.2.4"
-  }
+  },
+  "homepage": "https://github.com/athrv17/netpulse"
 }

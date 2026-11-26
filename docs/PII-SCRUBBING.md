@@ -1,8 +1,8 @@
 # Ingest PII scrubbing
 
-Telemetry Tracker redacts common PII and secrets on the **API ingest write path** before data is stored. This is the source of truth for hosted cloud and self-hosted deployments. Optional SDK-side scrubbing may complement it but **never replaces** server scrubbing.
+NetPulse redacts common PII and secrets on the **API ingest write path** before data is stored. This is the source of truth for hosted cloud and self-hosted deployments. Optional SDK-side scrubbing may complement it but **never replaces** server scrubbing.
 
-Related product issue: [#470](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/470).
+Related product issue: [#470](https://github.com/athrv17/netpulse/issues/470).
 
 ## What is scrubbed
 
@@ -27,9 +27,9 @@ There is no breadcrumbs ingest yet; when added, it should use the same scrubber.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `TELEMETRY_INGEST_PII_SCRUB` | **enabled when unset** | Self-host override: set `false`, `0`, `off`, or `no` to disable scrubbing and store payloads as sent |
-| `TELEMETRY_INGEST_PII_SCRUB_MAX_DEPTH` | `8` | Max nesting depth for JSON scrubbing |
-| `TELEMETRY_INGEST_PII_SCRUB_MAX_NODES` | `500` | Soft threshold for switching to the bounded remainder pass (still redacts nested keys/strings) |
+| `NETPULSE_INGEST_PII_SCRUB` | **enabled when unset** | Self-host override: set `false`, `0`, `off`, or `no` to disable scrubbing and store payloads as sent |
+| `NETPULSE_INGEST_PII_SCRUB_MAX_DEPTH` | `8` | Max nesting depth for JSON scrubbing |
+| `NETPULSE_INGEST_PII_SCRUB_MAX_NODES` | `500` | Soft threshold for switching to the bounded remainder pass (still redacts nested keys/strings) |
 
 When depth/node limits are hit, the walker switches to a key/string remainder pass that still redacts nested PII — it does **not** throw or reject the ingest request. A hard ceiling of 10 000 remainder nodes returns `[truncated]` for further structure to bound CPU.
 
@@ -77,10 +77,10 @@ Property keys such as `phone`, `creditCard`, `cardNumber`, `cvv` already map to 
 
 ### SDK client scrub (Phase 2, optional)
 
-`@telemetry-tracker/core` **1.4.0** adds opt-in client scrubbing. Default is **off** when `piiScrub` is omitted or `false`.
+`@netpulse/core` **1.4.0** adds opt-in client scrubbing. Default is **off** when `piiScrub` is omitted or `false`.
 
 ```ts
-import { init } from "@telemetry-tracker/core";
+import { init } from "@netpulse/core";
 
 // Enable default client pattern/key scrubbing before send
 init({
@@ -115,7 +115,7 @@ init({
 
 Running both is safe: placeholders such as `[email]`, `[token]`, `[phone]`, `[card]`, and `[redacted]` are stable under a second pass.
 
-Upgrade: bump `@telemetry-tracker/core` to `^1.4.0` when you want the opt-in client API. Hosted/self-host API gains project deny-keys via the migration `20260716200000_project_pii_scrub_settings` (nullable JSON — existing projects unchanged until configured).
+Upgrade: bump `@netpulse/core` to `^1.4.0` when you want the opt-in client API. Hosted/self-host API gains project deny-keys via the migration `20260716200000_project_pii_scrub_settings` (nullable JSON — existing projects unchanged until configured).
 
 ## Placeholders
 
@@ -166,7 +166,7 @@ API ingest
 database → dashboard
 ```
 
-\*Unless `TELEMETRY_INGEST_PII_SCRUB=false`.
+\*Unless `NETPULSE_INGEST_PII_SCRUB=false`.
 
 ## Still deferred
 
@@ -238,6 +238,6 @@ Failures:
 Completed successfully.
 ```
 
-Uses the same scrubber + project deny-keys as ingest. Requires `TELEMETRY_INGEST_PII_SCRUB` enabled. After build: `node dist/jobs/run-pii-scrub-backfill.js …`.
+Uses the same scrubber + project deny-keys as ingest. Requires `NETPULSE_INGEST_PII_SCRUB` enabled. After build: `node dist/jobs/run-pii-scrub-backfill.js …`.
 
 **Risks:** rewriting `ErrorGroup.message` / `fingerprint` can affect how future occurrences group; prefer dry-run and small `--limit` samples first.

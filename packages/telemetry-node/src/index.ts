@@ -9,7 +9,7 @@ import {
   getConfigOrNull,
   toReportableError,
   type TelemetryConfig,
-} from "@telemetry-tracker/core";
+} from "@netpulse/core";
 import { FATAL_FLUSH_TIMEOUT_MS, flushFatalError } from "./fatal.js";
 
 export type TelemetryNodeConfig = TelemetryConfig & {
@@ -78,7 +78,7 @@ export function createUnhandledRejectionHandler(deps: {
 /**
  * Send all queued events and wait until they are delivered (or failed).
  * Call `await flush()` at the end of short-lived scripts, cron jobs and CLIs.
- * Never rejects. Requires @telemetry-tracker/node >= 1.4.2.
+ * Never rejects. Requires @netpulse/node >= 1.4.2.
  */
 export function flush(): Promise<void> {
   return coreFlush();

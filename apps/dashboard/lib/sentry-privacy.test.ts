@@ -31,7 +31,7 @@ describe("sanitizeSentryEvent", () => {
       },
       request: {
         method: "POST",
-        url: "https://telemetry-tracker.com/v1/events?token=abc",
+        url: "http://localhost:3000/v1/events?token=abc",
         query_string: "token=abc",
         cookies: "sid=1",
         data: { key: SECRET },
@@ -62,7 +62,7 @@ describe("sanitizeSentryEvent", () => {
       lineno: 12,
     });
     expect(sent.request.method).toBe("POST");
-    expect(sent.request.url).toBe("https://telemetry-tracker.com/v1/events");
+    expect(sent.request.url).toBe("http://localhost:3000/v1/events");
     expect(sent.request.headers["x-tt-client-ip-secret"]).toBeUndefined();
     expect(sent.request.headers["USER-AGENT"]).toBe("Mozilla/5.0");
     expect(sent.request.headers["Content-Type"]).toBe("application/json");

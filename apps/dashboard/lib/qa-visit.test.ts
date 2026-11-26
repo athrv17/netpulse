@@ -8,18 +8,18 @@ afterEach(() => {
 });
 
 describe("qa-visit", () => {
-  it("detects ?qa=1, utm_source=qa / qa_*, and the TackoQA user agent", () => {
+  it("detects ?qa=1, utm_source=qa / qa_*, and the NetPulseQA user agent", () => {
     expect(isQaSignal("?qa=1", "Mozilla")).toBe(true);
     expect(isQaSignal("?utm_source=qa&utm_medium=audit", "Mozilla")).toBe(true);
     expect(isQaSignal("?utm_source=qa_probe", "Mozilla")).toBe(true);
-    expect(isQaSignal("", "Mozilla/5.0 TackoQA-Audit")).toBe(true);
+    expect(isQaSignal("", "Mozilla/5.0 NetPulseQA-Audit")).toBe(true);
     expect(isQaSignal("?utm_source=quora", "Mozilla")).toBe(false);
     expect(isQaSignal("?qa=0", "Mozilla")).toBe(false);
   });
 
-  it("cookie is scoped to .telemetry-tracker.com on the hosted site and Secure on https", () => {
-    expect(qaCookieString("telemetry-tracker.com", "https:")).toBe(
-      "qa=1; Max-Age=2592000; Path=/; SameSite=Lax; Secure; Domain=.telemetry-tracker.com"
+  it("cookie is scoped to .localhost:3000 on the hosted site and Secure on https", () => {
+    expect(qaCookieString("localhost:3000", "https:")).toBe(
+      "qa=1; Max-Age=2592000; Path=/; SameSite=Lax; Secure; Domain=.localhost:3000"
     );
     expect(qaCookieString("localhost", "http:")).toBe("qa=1; Max-Age=2592000; Path=/; SameSite=Lax");
   });

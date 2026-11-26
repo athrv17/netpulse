@@ -10,7 +10,7 @@ Security fixes are applied to the default branch (`main`) and released as usual 
 
 Preferred options:
 
-1. **GitHub private security advisory** for this repository: use **Security → Report a vulnerability** on [github.com/Telemetry-Tracker/telemetry-tracker](https://github.com/Telemetry-Tracker/telemetry-tracker). That opens a private channel with maintainers.
+1. **GitHub private security advisory** for this repository: use **Security → Report a vulnerability** on [github.com/NetPulse/netpulse](https://github.com/athrv17/netpulse). That opens a private channel with maintainers.
 2. If you cannot use advisories, contact the repository maintainers through a **private** channel (e.g. email or DM if published on the maintainer profile) and ask for a secure way to share details.
 
 Include:
@@ -25,4 +25,4 @@ We aim to acknowledge receipt in a reasonable time and coordinate disclosure aft
 
 In scope: the API server, dashboard app, default deployment configuration documented in this repo, and documented authentication / ingest paths.
 
-Typically out of scope: third-party services (hosting, Stripe dashboard misconfiguration), issues requiring physical access, or spam/low-impact reports without a credible exploit path. When in doubt, report anyway; we can triage.
+Typically out of scope: third-party services (hosting provider misconfiguration), issues requiring physical access, or spam/low-impact reports without a credible exploit path. When in doubt, report anyway; we can triage.

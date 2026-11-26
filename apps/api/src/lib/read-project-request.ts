@@ -10,7 +10,7 @@ const UUID_RE =
 /** Legacy unauthenticated reads: allowed in non-production or when explicitly enabled. */
 export function allowUnauthenticatedReads(): boolean {
   if (process.env.NODE_ENV !== "production") return true;
-  return process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS === "true";
+  return process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS === "true";
 }
 
 type ProjectScope = {
@@ -63,7 +63,7 @@ export function isOrgScopedWithoutProjectHeader(request: FastifyRequest): boolea
 /**
  * Resolve the project id from `X-Project-Id` or the env fallback.
  * When the header is missing, invalid, or points at a deleted project, falls back to
- * `TELEMETRY_PROJECT_ID` / the seeded default project unless the request is org-scoped
+ * `NETPULSE_PROJECT_ID` / the seeded default project unless the request is org-scoped
  * without a project header (billing/settings with only `X-Organization-Id`).
  */
 async function resolveRequestedProject(
@@ -116,7 +116,7 @@ async function authorizeSessionProjectRead(
  * the user must be a member of the project’s organization (including when the env fallback
  * project is used). Without a session, legacy behavior (dev only): any existing project id
  * (or env fallback).
- * In production, unauthenticated reads return 401 unless `TELEMETRY_ALLOW_UNAUTHENTICATED_READS=true`.
+ * In production, unauthenticated reads return 401 unless `NETPULSE_ALLOW_UNAUTHENTICATED_READS=true`.
  * Returns `null` after sending 403/401 when access is denied.
  */
 export async function resolveReadProjectId(

@@ -126,7 +126,7 @@ jobs:
 ## Node helper and Vercel Cron
 
 ```ts
-import { withCheckIn } from '@telemetry-tracker/node';
+import { withCheckIn } from '@netpulse/node';
 await withCheckIn(process.env.TT_CHECKIN_URL!, () => backup(), {
   monitorName: 'Nightly backup',
 });
@@ -143,7 +143,7 @@ Configure `vercel.json` with `{"crons":[{"path":"/api/backup","schedule":"0 3 * 
 and monitor that UTC schedule. Protect the route before signaling a check-in:
 
 ```ts
-import { withCheckIn } from '@telemetry-tracker/node';
+import { withCheckIn } from '@netpulse/node';
 export async function GET(request: Request) {
   if (!process.env.CRON_SECRET ||
       request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -191,7 +191,7 @@ if `API_URL` is an internal address. Otherwise `API_URL` is used for copied URLs
 The evaluator is **required** for missed/runtime detection: schedule
 `node dist/jobs/run-alert-rules-evaluator.js` every five minutes (`*/5 * * * *`)
 from the API image, or run its `--loop` mode. It needs DATABASE_URL and the same
-RESEND_API_KEY, TELEMETRY_EMAIL_FROM, TELEMETRY_DASHBOARD_ORIGIN settings used for
+RESEND_API_KEY, NETPULSE_EMAIL_FROM, NETPULSE_DASHBOARD_ORIGIN settings used for
 existing alerts. Run the existing webhook worker for chat/webhook delivery.
 `/health` exposes `alert_rules_evaluator` (ok/stale/never); the dashboard shows a
 warning when it is unavailable. The nightly retention job enforces plan retention

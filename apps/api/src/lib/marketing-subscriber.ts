@@ -5,10 +5,10 @@ import { hashPasswordResetToken } from "./password-reset-token.js";
 export const MARKETING_CONSENT_VERSION = "2026.07";
 
 export const SUBSCRIBE_FORM_CONSENT_LABEL =
-  "Send me product updates and release notes about Telemetry Tracker.";
+  "Send me product updates and release notes about NetPulse.";
 
 export const REGISTRATION_CONSENT_LABEL =
-  "Keep me updated about Telemetry Tracker product news and releases.";
+  "Keep me updated about NetPulse product news and releases.";
 
 export type MarketingConsentMetadata = {
   consentVersion: string;

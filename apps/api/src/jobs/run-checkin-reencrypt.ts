@@ -1,3 +1,4 @@
+import "../lib/env-compat.js";
 /**
  * CLI: re-encrypt check-in tokens with the current CHECKIN_ENCRYPTION_KEY.
  *

@@ -4,12 +4,12 @@ import { ContactPageContent } from "@/app/components/marketing/contact/ContactPa
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with the Telemetry Tracker team. Support, security, business inquiries, and self-hosting questions.",
+    "Get in touch with the NetPulse team. Support, security, business inquiries, and self-hosting questions.",
   alternates: { canonical: "./" },
   openGraph: {
-    title: "Contact — Telemetry Tracker",
+    title: "Contact — NetPulse",
     description:
-      "Reach the Telemetry Tracker team for support, security disclosures, and self-hosting questions.",
+      "Reach the NetPulse team for support, security disclosures, and self-hosting questions.",
   },
 };
 

@@ -235,7 +235,7 @@ export async function authRoutes(
 
     const userCount = await prisma.user.count();
     const allowReg =
-      process.env.TELEMETRY_ALLOW_REGISTRATION === "true" || userCount === 0;
+      process.env.NETPULSE_ALLOW_REGISTRATION === "true" || userCount === 0;
     if (!allowReg) {
       return reply.status(403).send({ error: "Registration is disabled" });
     }
@@ -358,7 +358,7 @@ export async function authRoutes(
     const base = dashboardOriginOrNull();
     if (!base) {
       request.log.error(
-        "TELEMETRY_DASHBOARD_ORIGIN is not configured; skipping password reset email"
+        "NETPULSE_DASHBOARD_ORIGIN is not configured; skipping password reset email"
       );
       return reply.send(generic);
     }
@@ -378,7 +378,7 @@ export async function authRoutes(
 
     await sendTransactionalEmail({
       to: email,
-      subject: "Reset your Telemetry Tracker password",
+      subject: "Reset your NetPulse password",
       html: `<p>Reset your password:</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>This link expires in ${RESET_TOKEN_HOURS} hour(s).</p>`,
     });
 

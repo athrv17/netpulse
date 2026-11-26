@@ -114,7 +114,7 @@ export function NotificationsSettingsClient({
     <>
       <SettingsPageHeader
         title="Notifications"
-        description="Control where and when Telemetry Tracker reaches you."
+        description="Control where and when NetPulse reaches you."
         actions={
           <SettingsBtn
             variant="primary"

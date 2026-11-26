@@ -1,6 +1,6 @@
 import { resolveMetadataBase } from "@/lib/site-url";
 
-const FALLBACK_ORIGIN = "https://telemetry-tracker.com";
+const FALLBACK_ORIGIN = "http://localhost:3000";
 
 export function marketingSiteOrigin(): string {
   return resolveMetadataBase()?.origin ?? FALLBACK_ORIGIN;
@@ -15,19 +15,19 @@ export function marketingJsonLd(origin = marketingSiteOrigin()): Record<string, 
       {
         "@type": "Organization",
         "@id": `${origin}/#organization`,
-        name: "Telemetry Tracker",
+        name: "NetPulse",
         url: home,
         logo: `${origin}/icon.svg`,
       },
       {
         "@type": "SoftwareApplication",
         "@id": `${origin}/#app`,
-        name: "Telemetry Tracker",
+        name: "NetPulse",
         applicationCategory: "DeveloperApplication",
         operatingSystem: "Web",
         url: home,
         description:
-          "Free error tracking for side projects. Open-source and self-hostable. SDKs for Next.js, React, Node.js, and React Native.",
+          "Self-hosted network device monitoring: SNMP polling, alert rules with webhooks, and a live dashboard. Open source (MIT).",
         publisher: { "@id": `${origin}/#organization` },
         offers: {
           "@type": "Offer",
@@ -38,7 +38,7 @@ export function marketingJsonLd(origin = marketingSiteOrigin()): Record<string, 
       {
         "@type": "WebSite",
         "@id": `${origin}/#website`,
-        name: "Telemetry Tracker",
+        name: "NetPulse",
         url: home,
         publisher: { "@id": `${origin}/#organization` },
       },

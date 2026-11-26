@@ -121,7 +121,7 @@ export function PreferencesSettingsClient({
                     usageAnalytics: !current.usageAnalytics,
                   }))
                 }
-                label="Help improve Telemetry Tracker with anonymous usage data"
+                label="Help improve NetPulse with anonymous usage data"
               />
             </Field>
           </FieldGroup>

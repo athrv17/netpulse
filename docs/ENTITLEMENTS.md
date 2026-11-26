@@ -90,7 +90,7 @@ The `tt_live_` prefix marks **production** credentials. Later you might add othe
 | `Authorization` | `Bearer tt_live_<publicId>_<secret>` |
 | `X-API-Key` | `tt_live_<publicId>_<secret>` |
 
-**Development:** `INGEST_ALLOW_UNAUTHENTICATED=true` + `TELEMETRY_PROJECT_ID` — not for production.
+**Development:** `INGEST_ALLOW_UNAUTHENTICATED=true` + `NETPULSE_PROJECT_ID` — not for production.
 
 ---
 

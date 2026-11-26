@@ -8,7 +8,6 @@ import {
   type ContactTopic,
 } from "@/app/contact/actions";
 import { Footer } from "@/app/components/marketing/footer";
-import { MarketingSubscribeForm } from "@/app/components/marketing/MarketingSubscribeForm";
 import { Nav } from "@/app/components/marketing/nav";
 import { gmailComposeUrl } from "@/lib/contact-email";
 import { authInputClassName } from "@/lib/input-classes";
@@ -19,23 +18,23 @@ const channels = [
   {
     label: "General",
     desc: "Product questions, feedback, and hosted deployments.",
-    href: gmailComposeUrl({ subject: "Telemetry Tracker — General inquiry" }),
-    detail: "info@telemetry-tracker.com",
+    href: gmailComposeUrl({ subject: "NetPulse — General inquiry" }),
+    detail: "info@netpulse.local",
     sla: "Replies within 1 business day",
     external: true,
   },
   {
     label: "Support",
     desc: "SDK integration, ingest issues, and dashboard help.",
-    href: gmailComposeUrl({ subject: "Telemetry Tracker — Support" }),
-    detail: "info@telemetry-tracker.com",
+    href: gmailComposeUrl({ subject: "NetPulse — Support" }),
+    detail: "info@netpulse.local",
     sla: "Community on Free; priority on Pro",
     external: true,
   },
   {
     label: "Security",
     desc: "Responsible disclosure and vulnerability reports.",
-    href: "https://github.com/Telemetry-Tracker/telemetry-tracker/security/advisories/new",
+    href: "https://github.com/athrv17/netpulse/security/advisories/new",
     detail: "GitHub advisories",
     sla: "See SECURITY.md",
     external: true,
@@ -43,7 +42,7 @@ const channels = [
   {
     label: "GitHub",
     desc: "Bugs, feature requests, and contributions.",
-    href: "https://github.com/Telemetry-Tracker/telemetry-tracker/issues/new/choose",
+    href: "https://github.com/athrv17/netpulse/issues/new/choose",
     detail: "Open an issue",
     sla: "Public tracker",
     external: true,
@@ -188,7 +187,7 @@ export function ContactPageContent() {
               Open source · self-hosted ready
             </p>
             <h1 className="mt-6 max-w-3xl text-balance text-5xl font-semibold tracking-tight md:text-6xl">
-              Talk to the team behind Telemetry Tracker.
+              Talk to the team behind NetPulse.
             </h1>
             <p className="mt-5 max-w-2xl text-balance text-base text-muted-foreground md:text-lg">
               Engineers answer every message. Whether you&apos;re evaluating, integrating, or running
@@ -240,7 +239,7 @@ export function ContactPageContent() {
                   </p>
                   <a
                     href={gmailComposeUrl({
-                      subject: `Telemetry Tracker — ${topicLabels[values.topic]}`,
+                      subject: `NetPulse — ${topicLabels[values.topic]}`,
                       body: [
                         `Name: ${values.name}`,
                         values.company ? `Company: ${values.company}` : null,
@@ -433,7 +432,7 @@ export function ContactPageContent() {
                 </Link>
               </div>
 
-              <MarketingSubscribeForm idPrefix="contact" />
+              <></>
             </aside>
           </div>
         </section>

@@ -10,7 +10,7 @@ export function Logo({
   return (
     <span className={`inline-flex min-w-0 items-center gap-2.5 ${className ?? ""}`}>
       <Image
-        src="/telemetry-logo.jpg"
+        src="/icon.svg"
         alt=""
         width={28}
         height={28}
@@ -19,7 +19,7 @@ export function Logo({
       <span
         className={`truncate text-[15px] font-semibold tracking-tight ${compact ? "hidden min-[420px]:inline" : ""}`}
       >
-        Telemetry<span className="text-muted-foreground"> / </span>Tracker
+        Net<span className="text-muted-foreground">Pulse</span>
       </span>
     </span>
   );

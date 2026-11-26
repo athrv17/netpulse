@@ -5,7 +5,7 @@ import { DocsArticle } from "@/app/components/docs/DocsArticle";
 export const metadata: Metadata = {
   title: "Dashboard",
   description:
-    "Overview, errors, events, sessions, performance, releases, search, compare, and alerts in the Telemetry Tracker UI",
+    "Overview, errors, events, sessions, performance, releases, search, compare, and alerts in the NetPulse UI",
   alternates: { canonical: "./" },
 };
 
@@ -168,7 +168,7 @@ export default function DocsDashboardPage() {
           error-count and &ldquo;no events&rdquo; (business heartbeat) rules in the dashboard. Other
           condition types are API-only. Chat channels use incoming webhook or bot URLs, not OAuth apps. See also{" "}
           <a
-            href="https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/docs/ALERT-RULES.md"
+            href="https://github.com/athrv17/netpulse/blob/main/docs/ALERT-RULES.md"
             className="text-brand hover:underline"
             target="_blank"
             rel="noopener noreferrer"

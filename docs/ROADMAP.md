@@ -1,4 +1,4 @@
-# Telemetry Tracker roadmap milestones
+# NetPulse roadmap milestones
 
 Future product lines after the shipped **v1.13.x — Dashboard UX**, **v1.14.x — Notifications**, **v1.15.x — Alert Rules**, **v1.16.x — Release Intelligence**, and **v1.17.x — Performance Intelligence** lines.
 
@@ -30,14 +30,14 @@ v1.20.x  Data & Export
 
 | Milestone | Theme | Issues |
 |-----------|--------|--------|
-| [v1.13.x — Dashboard UX](https://github.com/Telemetry-Tracker/telemetry-tracker/milestone/12) | Nav/rename/ATF polish | Shipped (#480, #482, #484, #486, …) |
-| [v1.14.x — Notifications](https://github.com/Telemetry-Tracker/telemetry-tracker/milestone/17) | Operational awareness | Shipped — parent #492; children #508, #499, #223, #224, #225, #500, … |
-| [v1.15.x — Alert Rules](https://github.com/Telemetry-Tracker/telemetry-tracker/milestone/18) | When & where to notify | Shipped — parent #493; children #532–#536 (foundation, UX, conditions + cron, built-ins, release) |
-| [v1.16.x — Release Intelligence](https://github.com/Telemetry-Tracker/telemetry-tracker/milestone/19) | Release health + search | Shipped — #453, #494 |
-| [v1.17.x — Performance Intelligence](https://github.com/Telemetry-Tracker/telemetry-tracker/milestone/20) | Compare + performance UX | Shipped — #495, #196, #197 |
-| [v1.18.x — AI Intelligence](https://github.com/Telemetry-Tracker/telemetry-tracker/milestone/21) | Grounded AI summaries | #496 |
-| [v1.19.x — Organization Management](https://github.com/Telemetry-Tracker/telemetry-tracker/milestone/22) | Org defaults + PII | #497, #477, #476 |
-| [v1.20.x — Data & Export](https://github.com/Telemetry-Tracker/telemetry-tracker/milestone/23) | Export & share | #498 |
+| [v1.13.x — Dashboard UX](https://github.com/athrv17/netpulse/milestone/12) | Nav/rename/ATF polish | Shipped (#480, #482, #484, #486, …) |
+| [v1.14.x — Notifications](https://github.com/athrv17/netpulse/milestone/17) | Operational awareness | Shipped — parent #492; children #508, #499, #223, #224, #225, #500, … |
+| [v1.15.x — Alert Rules](https://github.com/athrv17/netpulse/milestone/18) | When & where to notify | Shipped — parent #493; children #532–#536 (foundation, UX, conditions + cron, built-ins, release) |
+| [v1.16.x — Release Intelligence](https://github.com/athrv17/netpulse/milestone/19) | Release health + search | Shipped — #453, #494 |
+| [v1.17.x — Performance Intelligence](https://github.com/athrv17/netpulse/milestone/20) | Compare + performance UX | Shipped — #495, #196, #197 |
+| [v1.18.x — AI Intelligence](https://github.com/athrv17/netpulse/milestone/21) | Grounded AI summaries | #496 |
+| [v1.19.x — Organization Management](https://github.com/athrv17/netpulse/milestone/22) | Org defaults + PII | #497, #477, #476 |
+| [v1.20.x — Data & Export](https://github.com/athrv17/netpulse/milestone/23) | Export & share | #498 |
 
 ## Theme summaries
 

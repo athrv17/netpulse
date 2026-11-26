@@ -14,7 +14,7 @@ export { escapeHtml };
 const COLORS = EMAIL_COLORS;
 
 const GITHUB_REPO_DOCS_BASE =
-  "https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main";
+  "https://github.com/athrv17/netpulse/blob/main";
 
 const ALLOWED_ABSOLUTE_SCHEMES = new Set(["http", "https", "mailto"]);
 
@@ -141,8 +141,8 @@ export function buildReleaseEmailBodyHtml(options: {
   const versionLabel = version === "Unreleased" ? "What's new" : `v${version}`;
   const headline =
     version === "Unreleased"
-      ? "Here's what's new in Telemetry Tracker"
-      : `Telemetry Tracker ${version} is here`;
+      ? "Here's what's new in NetPulse"
+      : `NetPulse ${version} is here`;
 
   const content = changelogMarkdownToHtml(sectionMarkdown, origin);
   const releasesUrl = `${origin}/docs/releases`;
@@ -187,7 +187,7 @@ ${emailDocumentHead(headline)}
           </tr>
         </table>
         <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:${COLORS.muted};max-width:560px;text-align:center;">
-          You received this because you subscribed to Telemetry Tracker product updates.
+          You received this because you subscribed to NetPulse product updates.
         </p>
       </td>
     </tr>

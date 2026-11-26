@@ -1,39 +1,20 @@
-# @telemetry-tracker/node
+# @netpulse/node
 
-Node.js SDK: uncaught exceptions, request middleware and cron check-ins. Part of [Telemetry Tracker](https://telemetry-tracker.com), open-source error tracking and product analytics.
-
-## Install
-
-```bash
-npm i @telemetry-tracker/node
-```
-
-## Quick start
+Node.js SDK for [NetPulse](https://github.com/athrv17/netpulse): uncaught exceptions, request middleware and cron check-ins. Intended for remote agents that push telemetry to a NetPulse API.
 
 ```ts
-import { init, middleware, trackError } from "@telemetry-tracker/node";
+import { init, trackEvent, trackError } from "@netpulse/node";
 
 init({
-  ingestUrl: "https://api.telemetry-tracker.com",
-  app: "my-backend",
-  apiKey: process.env.TELEMETRY_API_KEY,
+  ingestUrl: process.env.NETPULSE_INGEST_URL ?? "http://localhost:3001",
+  app: "edge-agent",
+  apiKey: process.env.NETPULSE_API_KEY,
+  platform: "node",
 });
 
-app.use(middleware()); // Express / Connect style (req, res, next)
+trackEvent("agent_started");
 ```
 
-NestJS: `app.useGlobalInterceptors(new TelemetryInterceptor())` reports controller exceptions (Nest catches them before the process handlers). See [sdk-nestjs.md](https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/docs/sdk-nestjs.md).
+Full guide: [docs/sdk-node.md](https://github.com/athrv17/netpulse/blob/main/docs/sdk-node.md)
 
-Full guide: [sdk-node.md](https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/docs/sdk-node.md)
-
-License: see the [repository](https://github.com/Telemetry-Tracker/telemetry-tracker).
-
-## Short-lived scripts and jobs
-
-Events are batched. In a cron job, CLI or script, call `await flush()` after the last `trackEvent()` (requires 1.4.2 or later). The SDK also flushes on `beforeExit`, but not after `process.exit()`.
-
-```js
-import { init, trackEvent, flush } from "@telemetry-tracker/node";
-trackEvent("daily_report_finished");
-await flush();
-```
+License: MIT (see the repository LICENSE).

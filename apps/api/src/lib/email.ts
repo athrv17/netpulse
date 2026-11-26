@@ -1,5 +1,5 @@
 /**
- * Optional transactional email. When `RESEND_API_KEY` and `TELEMETRY_EMAIL_FROM` are set,
+ * Optional transactional email. When `RESEND_API_KEY` and `NETPULSE_EMAIL_FROM` are set,
  * sends via Resend API. Otherwise logs in non-production and returns
  * `{ sent: false, error: "email_not_configured" }` in production (with a one-time warn).
  */
@@ -32,7 +32,7 @@ export function missingTransactionalEmailEnvNames(
 ): string[] {
   const missing: string[] = [];
   if (!env.RESEND_API_KEY?.trim()) missing.push("RESEND_API_KEY");
-  if (!env.TELEMETRY_EMAIL_FROM?.trim()) missing.push("TELEMETRY_EMAIL_FROM");
+  if (!env.NETPULSE_EMAIL_FROM?.trim()) missing.push("NETPULSE_EMAIL_FROM");
   return missing;
 }
 
@@ -68,29 +68,31 @@ export function warnIfTransactionalEmailNotConfigured(
         reason: EMAIL_NOT_CONFIGURED,
         missing,
         message:
-          "Transactional email is not configured. Set RESEND_API_KEY and TELEMETRY_EMAIL_FROM on this process (the API service and the alert-rules-evaluator cron each need their own copy).",
+          "Transactional email is not configured. Set RESEND_API_KEY and NETPULSE_EMAIL_FROM on this process (the API service and the alert-rules-evaluator cron each need their own copy).",
       })
     );
   }
   return false;
 }
 
-/** Official Telemetry Tracker contact address, used as Reply-To unless a caller sets one. */
-export const DEFAULT_EMAIL_REPLY_TO = "info@telemetry-tracker.com";
+/** Official NetPulse contact address, used as Reply-To unless a caller sets one. */
+export const DEFAULT_EMAIL_REPLY_TO = "info@netpulse.local";
+/** Dashboard hostname of the operator's own deployment (Reply-To default applies only there). */
+export const OFFICIAL_DASHBOARD_HOST = process.env.NETPULSE_OWN_HOST?.trim().toLowerCase() || "netpulse.local";
 
 /**
- * Reply-To for outgoing mail. `TELEMETRY_EMAIL_REPLY_TO` wins (`none` omits it). Without it, only the
- * hosted cloud (dashboard origin on telemetry-tracker.com) defaults to the official address, so
+ * Reply-To for outgoing mail. `NETPULSE_EMAIL_REPLY_TO` wins (`none` omits it). Without it, only the
+ * operator deployment (dashboard origin on netpulse.local, or NETPULSE_OWN_HOST) defaults to the official address, so
  * self-hosted instances never route replies to us.
  */
 export function defaultReplyTo(): string | undefined {
-  const raw = process.env.TELEMETRY_EMAIL_REPLY_TO?.trim();
+  const raw = process.env.NETPULSE_EMAIL_REPLY_TO?.trim();
   if (raw) return raw.toLowerCase() === "none" ? undefined : raw;
-  const origin = process.env.TELEMETRY_DASHBOARD_ORIGIN?.trim();
+  const origin = process.env.NETPULSE_DASHBOARD_ORIGIN?.trim();
   if (!origin) return undefined;
   try {
     const host = new URL(origin).hostname.toLowerCase();
-    if (host === "telemetry-tracker.com" || host.endsWith(".telemetry-tracker.com")) {
+    if (host === OFFICIAL_DASHBOARD_HOST || host.endsWith(`.${OFFICIAL_DASHBOARD_HOST}`)) {
       return DEFAULT_EMAIL_REPLY_TO;
     }
   } catch {
@@ -125,7 +127,7 @@ export async function sendTransactionalEmail(opts: {
   }
 
   const apiKey = process.env.RESEND_API_KEY!.trim();
-  const from = process.env.TELEMETRY_EMAIL_FROM!.trim();
+  const from = process.env.NETPULSE_EMAIL_FROM!.trim();
   const replyTo = opts.replyTo?.trim() || defaultReplyTo();
 
   const attachments: TransactionalEmailAttachment[] = [...(opts.attachments ?? [])];

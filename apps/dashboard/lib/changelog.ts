@@ -202,10 +202,10 @@ export function loadChangelog(): ChangelogRelease[] {
 }
 
 export const GITHUB_RELEASES_BASE =
-  "https://github.com/Telemetry-Tracker/telemetry-tracker/releases/tag";
+  "https://github.com/athrv17/netpulse/releases/tag";
 
 export const GITHUB_REPO_BLOB_BASE =
-  "https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main";
+  "https://github.com/athrv17/netpulse/blob/main";
 
 /** Resolve markdown link targets from CHANGELOG (http, in-app, or repo-relative → GitHub). */
 export function resolveChangelogLinkHref(href: string): {

@@ -62,8 +62,8 @@ testSuite("Billing Checkout Integration", () => {
     process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
     process.env.STRIPE_WEBHOOK_SECRET = webhookSecret;
     process.env.STRIPE_PRICE_PRO = "price_test_pro";
-    process.env.TELEMETRY_DASHBOARD_ORIGIN = "https://test.example.com";
-    process.env.TELEMETRY_ALLOW_REGISTRATION = "true";
+    process.env.NETPULSE_DASHBOARD_ORIGIN = "https://test.example.com";
+    process.env.NETPULSE_ALLOW_REGISTRATION = "true";
   });
 
   beforeEach(async () => {
@@ -162,8 +162,8 @@ testSuite("Billing Checkout Integration", () => {
     delete process.env.STRIPE_SECRET_KEY;
     delete process.env.STRIPE_WEBHOOK_SECRET;
     delete process.env.STRIPE_PRICE_PRO;
-    delete process.env.TELEMETRY_DASHBOARD_ORIGIN;
-    delete process.env.TELEMETRY_ALLOW_REGISTRATION;
+    delete process.env.NETPULSE_DASHBOARD_ORIGIN;
+    delete process.env.NETPULSE_ALLOW_REGISTRATION;
   });
 
   describe("Flag OFF - Checkout and Webhook", () => {

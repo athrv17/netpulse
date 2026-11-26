@@ -14,10 +14,10 @@ describe.skipIf(!runDbIntegration)("GET /health with database check (integration
   beforeAll(async () => {
     prevHealth = process.env.HEALTH_CHECK_DATABASE;
     prevResend = process.env.RESEND_API_KEY;
-    prevEmailFrom = process.env.TELEMETRY_EMAIL_FROM;
+    prevEmailFrom = process.env.NETPULSE_EMAIL_FROM;
     process.env.HEALTH_CHECK_DATABASE = "true";
     delete process.env.RESEND_API_KEY;
-    delete process.env.TELEMETRY_EMAIL_FROM;
+    delete process.env.NETPULSE_EMAIL_FROM;
     app = await createApp();
   });
 
@@ -26,8 +26,8 @@ describe.skipIf(!runDbIntegration)("GET /health with database check (integration
     else process.env.HEALTH_CHECK_DATABASE = prevHealth;
     if (prevResend === undefined) delete process.env.RESEND_API_KEY;
     else process.env.RESEND_API_KEY = prevResend;
-    if (prevEmailFrom === undefined) delete process.env.TELEMETRY_EMAIL_FROM;
-    else process.env.TELEMETRY_EMAIL_FROM = prevEmailFrom;
+    if (prevEmailFrom === undefined) delete process.env.NETPULSE_EMAIL_FROM;
+    else process.env.NETPULSE_EMAIL_FROM = prevEmailFrom;
     if (app) await app.close();
   });
 

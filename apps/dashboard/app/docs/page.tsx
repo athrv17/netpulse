@@ -4,12 +4,12 @@ import { DocsHomePage } from "@/app/components/docs/DocsHomePage";
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "Install an SDK, capture your first event, and ship reliable software with Telemetry Tracker. Quickstarts, guides, and ingest reference.",
+    "Register devices, configure alert rules, and run NetPulse on your own infrastructure.",
   alternates: { canonical: "./" },
   openGraph: {
-    title: "Documentation — Telemetry Tracker",
+    title: "Documentation — NetPulse",
     description:
-      "Quickstarts, SDK guides, and ingest reference for the Telemetry Tracker observability platform.",
+      "Guides for the NetPulse network monitoring platform.",
   },
 };
 

@@ -34,7 +34,7 @@ const sections: TermsSection[] = [
           The Service is available as <strong>open-source software you self-host</strong> and as an{" "}
           <strong>official hosted cloud</strong> operated by {HOSTED_OPERATOR} at{" "}
           <a href={HOSTED_DASHBOARD_URL} className="text-foreground/85 hover:text-foreground">
-            telemetry-tracker.com
+            localhost:3000
           </a>
           . The sections below apply to both unless a hosted-cloud provision says otherwise.
         </p>
@@ -168,7 +168,7 @@ const sections: TermsSection[] = [
     body: (
       <>
         <p>
-          When you self-host Telemetry Tracker, uptime, backups, and incident response are your
+          When you self-host NetPulse, uptime, backups, and incident response are your
           responsibility. For the Hosted Cloud, {HOSTED_OPERATOR} manages infrastructure, backups,
           and retention jobs, but the Service is still provided as-is except where mandatory law
           applies.
@@ -186,7 +186,7 @@ const sections: TermsSection[] = [
     body: (
       <>
         <p>
-          Telemetry Tracker is open-source software released under the MIT licence. You may use,
+          NetPulse is open-source software released under the MIT licence. You may use,
           modify, and distribute the codebase in accordance with that licence and its notices.
         </p>
         <p>
@@ -330,7 +330,7 @@ export function TermsPageContent() {
               Terms of Service
             </h1>
             <p className="mt-5 max-w-2xl text-balance text-base text-muted-foreground md:text-lg">
-              The rules of the road for using Telemetry Tracker. Written to be readable — if anything
+              The rules of the road for using NetPulse. Written to be readable — if anything
               is unclear, ask us.
             </p>
 
@@ -367,11 +367,11 @@ export function TermsPageContent() {
             <article className="max-w-2xl">
               <div className="rounded-2xl border border-border bg-surface/40 p-6 text-sm leading-relaxed text-muted-foreground">
                 <p className="text-foreground">
-                  <span className="font-medium">TL;DR.</span> Use Telemetry Tracker responsibly,
+                  <span className="font-medium">TL;DR.</span> Use NetPulse responsibly,
                   don&apos;t send secrets or personal data in payloads, and comply with applicable
                   law. Self-hosters operate their own infrastructure; Hosted Cloud users at{" "}
                   <a href={HOSTED_DASHBOARD_URL} className="underline-offset-4 hover:underline">
-                    telemetry-tracker.com
+                    localhost:3000
                   </a>{" "}
                   contract with {HOSTED_OPERATOR} for the managed service. The full text below
                   controls.

@@ -97,7 +97,7 @@ export function CookiesPageContent() {
             Cookie policy
           </h1>
           <p className="mt-5 max-w-2xl text-base text-muted-foreground">
-            We keep cookies to the minimum required to run Telemetry Tracker. Anything beyond
+            We keep cookies to the minimum required to run NetPulse. Anything beyond
             strictly necessary storage waits for your consent where applicable.
           </p>
         </header>
@@ -147,10 +147,10 @@ export function CookiesPageContent() {
                 We use cookies to keep you signed in, remember your dashboard workspace, and record
                 your cookie banner choice. When you accept optional cookies on{" "}
                 <Link
-                  href="https://telemetry-tracker.com"
+                  href="http://localhost:3000"
                   className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
                 >
-                  telemetry-tracker.com
+                  localhost:3000
                 </Link>
                 , we also load Google Analytics to understand marketing traffic — not for
                 advertising. When you self-host, your operator controls which cookies are set on

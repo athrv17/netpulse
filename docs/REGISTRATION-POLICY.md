@@ -1,15 +1,15 @@
 # Production registration policy
 
-GitHub issue [#92](https://github.com/unjica/telemetry-tracker/issues/92) — decide who can sign up on the hosted cloud (`telemetry-tracker.com`) before marketing drives traffic.
+GitHub issue [#92](https://github.com/unjica/netpulse/issues/92) — decide who can sign up on the hosted cloud (`localhost:3000`) before marketing drives traffic.
 
 ## Options
 
 | Policy | API env | Self-serve signup | Invite signup |
 |--------|---------|-------------------|---------------|
-| **Open** | `TELEMETRY_ALLOW_REGISTRATION=true` | Allowed (Free tier, no org until user creates one) | Allowed |
+| **Open** | `NETPULSE_ALLOW_REGISTRATION=true` | Allowed (Free tier, no org until user creates one) | Allowed |
 | **Invite-only / closed** | unset, `false`, or any value other than `true` | **403** after the first user row exists | Allowed |
 
-**Bootstrap exception:** When the `User` table is empty, the first account can always register (no env var required). After that, only `TELEMETRY_ALLOW_REGISTRATION=true` keeps self-serve open.
+**Bootstrap exception:** When the `User` table is empty, the first account can always register (no env var required). After that, only `NETPULSE_ALLOW_REGISTRATION=true` keeps self-serve open.
 
 Implementation: `apps/api/src/routes/auth.ts` — invite flow (`inviteToken`) runs **before** the open-registration gate, so team invites work in both policies.
 
@@ -17,11 +17,11 @@ Implementation: `apps/api/src/routes/auth.ts` — invite flow (`inviteToken`) ru
 
 **Open registration** — self-serve signup stays enabled for marketing launch.
 
-- Production API: `TELEMETRY_ALLOW_REGISTRATION=true`
+- Production API: `NETPULSE_ALLOW_REGISTRATION=true`
 - Marketing CTAs remain on `/register` (hero, nav, pricing, docs).
 - Team invites continue to work for adding members to existing orgs.
 
-To switch to **invite-only** later: set `TELEMETRY_ALLOW_REGISTRATION=false` on the API, point CTAs to `/contact`, and verify with `EXPECT_REGISTRATION_POLICY=closed ./scripts/verify-prod-config.sh`.
+To switch to **invite-only** later: set `NETPULSE_ALLOW_REGISTRATION=false` on the API, point CTAs to `/contact`, and verify with `EXPECT_REGISTRATION_POLICY=closed ./scripts/verify-prod-config.sh`.
 
 ## Railway configuration
 
@@ -29,10 +29,10 @@ On the **API** service (not dashboard):
 
 ```bash
 # Open registration (production)
-TELEMETRY_ALLOW_REGISTRATION=true
+NETPULSE_ALLOW_REGISTRATION=true
 
 # Invite-only (after first admin exists)
-TELEMETRY_ALLOW_REGISTRATION=false
+NETPULSE_ALLOW_REGISTRATION=false
 ```
 
 Redeploy is not required beyond a normal API restart when changing the var.
@@ -66,11 +66,11 @@ Invites expire after 7 days (`INVITE_DAYS` in `apps/api/src/routes/project-dashb
 1. Deploy Postgres + API + dashboard; run `prisma migrate deploy`.
 2. Register the first user at `/register` (allowed while DB has zero users).
 3. Create organization → project → API key.
-4. Set `TELEMETRY_ALLOW_REGISTRATION=false` on the API.
+4. Set `NETPULSE_ALLOW_REGISTRATION=false` on the API.
 
 ### Sales / contact-led signup
 
-1. Collect email via [/contact](https://telemetry-tracker.com/contact) or sales channel.
+1. Collect email via [/contact](http://localhost:3000/contact) or sales channel.
 2. An existing OWNER creates an org (or uses a dedicated “customers” org) and sends an invite.
 3. Optional: OWNER creates the org first, invites customer as **OWNER** on a fresh org if you add org-creation tooling later.
 
@@ -88,7 +88,7 @@ When registration is **closed**, update CTAs that currently point to `/register`
 
 The `/register` page can stay reachable for invite links; consider showing a message when self-serve is disabled (API returns `Registration is disabled`).
 
-When registration is **open**, keep existing CTAs; ensure `TELEMETRY_ALLOW_REGISTRATION=true` on production API.
+When registration is **open**, keep existing CTAs; ensure `NETPULSE_ALLOW_REGISTRATION=true` on production API.
 
 ## Related scripts and tests
 
@@ -99,7 +99,7 @@ When registration is **open**, keep existing CTAs; ensure `TELEMETRY_ALLOW_REGIS
 ## Acceptance checklist (#92)
 
 - [x] Policy decided: **open registration**
-- [x] `TELEMETRY_ALLOW_REGISTRATION=true` confirmed on production API (Railway)
+- [x] `NETPULSE_ALLOW_REGISTRATION=true` confirmed on production API (Railway)
 - [x] Marketing CTAs match policy (`/register`)
 - [x] Ops runbook documented (this doc)
 - [x] `./scripts/verify-prod-config.sh` passes with `EXPECT_REGISTRATION_POLICY=open` — verified 2026-07-12 (14 PASS)

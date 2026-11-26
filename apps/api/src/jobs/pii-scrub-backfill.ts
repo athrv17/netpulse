@@ -221,7 +221,7 @@ export async function runPiiScrubBackfill(
 
   if (!isIngestPiiScrubEnabled(process.env)) {
     throw new Error(
-      "TELEMETRY_INGEST_PII_SCRUB is disabled; enable scrubbing before running backfill"
+      "NETPULSE_INGEST_PII_SCRUB is disabled; enable scrubbing before running backfill"
     );
   }
 

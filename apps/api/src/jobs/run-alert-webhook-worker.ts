@@ -1,3 +1,4 @@
+import "../lib/env-compat.js";
 /**
  * CLI: `pnpm --filter api alert-webhook-worker [-- --once]`
  * Requires `DATABASE_URL`. Claims PENDING/FAILED AlertWebhookDelivery rows and POSTs.

@@ -1,3 +1,4 @@
+import "../lib/env-compat.js";
 /**
  * CLI: `pnpm --filter api retention [-- --dry-run]`
  * Requires `DATABASE_URL`. Intended for cron / scheduled jobs.

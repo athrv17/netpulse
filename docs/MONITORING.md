@@ -1,17 +1,17 @@
 # Production monitoring and alerting
 
-GitHub issue [#93](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/93) — know when the hosted cloud is down or degrading before customers do.
+GitHub issue [#93](https://github.com/athrv17/netpulse/issues/93) — know when the hosted cloud is down or degrading before customers do.
 
 ## What to monitor
 
 | Signal | How | Alert when |
 |--------|-----|------------|
 | **API liveness** | `GET /health` → `200`, `"ok":true`, `"database":"ok"` | Non-200, `ok:false`, or DB unavailable |
-| **Dashboard reachability** | `GET https://telemetry-tracker.com` → `200` | Non-200 or TLS errors |
+| **Dashboard reachability** | `GET http://localhost:3000` → `200` | Non-200 or TLS errors |
 | **Ingest auth** | `POST /ingest/event` without API key → `401` | Returns 200/204 without key (misconfiguration) |
 | **Uncaught API errors** | [Sentry](#sentry-optional) (`SENTRY_DSN` on API) | New error groups or spike in volume |
 | **Uncaught dashboard errors** | [Sentry](#sentry-optional) + [product telemetry](#product-telemetry-dogfood-optional) | New error groups or spike in volume |
-| **Dashboard visits / sessions** | [Product telemetry](#product-telemetry-dogfood-optional) (`NEXT_PUBLIC_TELEMETRY_*` on `/dashboard`) | Traffic drop or error spike on `telemetry-tracker-dashboard` |
+| **Dashboard visits / sessions** | [Product telemetry](#product-telemetry-dogfood-optional) (`NEXT_PUBLIC_NETPULSE_*` on `/dashboard`) | Traffic drop or error spike on `netpulse-dashboard` |
 | **Ingest quota pressure** | Railway API logs / metrics — `429` responses | Sustained 429 rate above baseline |
 | **API 5xx** | Sentry + Railway deploy logs | Any 5xx spike after deploy |
 | **Retention cron** | Railway `retention-cron` service — last run exited 0 | Failed run, stuck deployment, or missing `"ok":true` in logs |
@@ -22,7 +22,7 @@ GitHub issue [#93](https://github.com/Telemetry-Tracker/telemetry-tracker/issues
 Public health shape (no secrets):
 
 ```bash
-curl -sS https://api.telemetry-tracker.com/health
+curl -sS http://localhost:3001/health
 # → {"ok":true,"version":"1.7.3","email":"configured","database":"ok","database_latency_ms":5}
 ```
 
@@ -65,11 +65,11 @@ Use a second monitor so alerts still fire if GitHub Actions is unavailable.
 
 | Service | Check | Interval |
 |---------|-------|----------|
-| [UptimeRobot](https://uptimerobot.com/) | HTTPS `https://api.telemetry-tracker.com/health` — keyword `ok` | 5 min |
-| Same | HTTPS `https://telemetry-tracker.com` | 5 min |
+| [UptimeRobot](https://uptimerobot.com/) | HTTPS `http://localhost:3001/health` — keyword `ok` | 5 min |
+| Same | HTTPS `http://localhost:3000` | 5 min |
 | [Better Stack](https://betterstack.com/uptime) | Multi-step HTTP checks | 3–5 min |
 
-Point alert contacts to **info@telemetry-tracker.com** or your team Slack/email.
+Point alert contacts to **info@netpulse.local** or your team Slack/email.
 
 ---
 
@@ -109,15 +109,15 @@ Sentry does **not** replace uptime checks — it captures application exceptions
 
 ## Product telemetry (dogfood, optional)
 
-The hosted dashboard can send **visits, sessions, and browser errors** from **`/dashboard/*`** into Telemetry Tracker itself via `@telemetry-tracker/next` ([`ProductTelemetry`](../apps/dashboard/app/components/analytics/ProductTelemetry.tsx)). Marketing and docs routes are not instrumented (they use Google Analytics + cookie consent).
+The hosted dashboard can send **visits, sessions, and browser errors** from **`/dashboard/*`** into NetPulse itself via `@netpulse/next` ([`ProductTelemetry`](../apps/dashboard/app/components/analytics/ProductTelemetry.tsx)). Marketing and docs routes are not instrumented (they use Google Analytics + cookie consent).
 
 ### Railway setup
 
 1. In the hosted cloud org, create (or reuse) a project and an API key under **Settings → API keys**.
 2. **Dashboard** service → **Variables**:
-   - `NEXT_PUBLIC_TELEMETRY_INGEST_URL=https://api.telemetry-tracker.com`
-   - `NEXT_PUBLIC_TELEMETRY_API_KEY=tt_live_…` (the key you just created)
-   - Optional: `NEXT_PUBLIC_TELEMETRY_APP=telemetry-tracker-dashboard` (default if unset)
+   - `NEXT_PUBLIC_NETPULSE_INGEST_URL=http://localhost:3001`
+   - `NEXT_PUBLIC_NETPULSE_API_KEY=tt_live_…` (the key you just created)
+   - Optional: `NEXT_PUBLIC_NETPULSE_APP=netpulse-dashboard` (default if unset)
 3. Redeploy the dashboard (Next.js inlines `NEXT_PUBLIC_*` at build time).
 4. Sign in, browse `/dashboard`, then confirm screens/sessions (and a test error) under that project’s **Overview** / **Errors**.
 
@@ -165,10 +165,10 @@ Dashboard **project-level** alerts (error spikes, quota) are for **customers**, 
 1. Confirm outage: `./scripts/check-production-uptime.sh` or `curl /health`.
 2. Railway → API service → **Deployments** — last deploy green? **Redeploy** if crash loop.
 3. Railway → Postgres — service running? Restore from backup if data corruption ([RAILWAY.md](./RAILWAY.md#postgresql-backups-and-restore)).
-4. Check [GitHub Actions](https://github.com/Telemetry-Tracker/telemetry-tracker/actions/workflows/production-uptime.yml) for probe history.
+4. Check [GitHub Actions](https://github.com/athrv17/netpulse/actions/workflows/production-uptime.yml) for probe history.
 5. Post-incident: note in GitHub issue or internal log; update this doc if steps were missing.
 
-**Contacts:** maintainer @unjica · **info@telemetry-tracker.com**
+**Contacts:** maintainer @unjica · **info@netpulse.local**
 
 ---
 

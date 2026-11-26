@@ -85,7 +85,7 @@ export function AuthPageShell({
         </div>
 
         <p className="mt-10 text-center font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-          Telemetry Tracker · open source
+          NetPulse · open source
         </p>
       </div>
     </div>

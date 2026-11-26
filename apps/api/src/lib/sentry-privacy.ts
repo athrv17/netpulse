@@ -2,7 +2,7 @@
  * Privacy filter for Sentry events. Keep in sync with
  * `apps/dashboard/lib/sentry-privacy.ts`.
  *
- * This does not replace Telemetry Tracker's ingest PII scrubber.
+ * This does not replace NetPulse's ingest PII scrubber.
  * The walk is in-place and cycle-safe. It does not use structuredClone.
  */
 

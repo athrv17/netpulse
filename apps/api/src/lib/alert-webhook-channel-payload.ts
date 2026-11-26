@@ -191,7 +191,7 @@ export function buildSlackIncomingWebhookBody(input: AlertChannelPayloadInput): 
   const rule = RULE_LABEL[input.rule] ?? input.rule;
   const lines = [`*${input.title}*`, input.body, `_${rule}_`];
   if (href) {
-    lines.push(`<${href}|Open in Telemetry Tracker>`);
+    lines.push(`<${href}|Open in NetPulse>`);
   }
   return JSON.stringify({
     text: `${input.title}\n${input.body}`,
@@ -215,13 +215,13 @@ export function buildDiscordWebhookBody(input: AlertChannelPayloadInput): string
     description: input.body.slice(0, 4096),
     color: DISCORD_EMBED_COLOR,
     fields: [{ name: "Rule", value: rule, inline: true }],
-    footer: { text: "Telemetry Tracker" },
+    footer: { text: "NetPulse" },
   };
   if (href) {
     embed.url = href;
   }
   return JSON.stringify({
-    username: "Telemetry Tracker",
+    username: "NetPulse",
     embeds: [embed],
   });
 }
@@ -241,7 +241,7 @@ export function buildMicrosoftTeamsWebhookBody(input: AlertChannelPayloadInput):
     card.potentialAction = [
       {
         "@type": "OpenUri",
-        name: "Open in Telemetry Tracker",
+        name: "Open in NetPulse",
         targets: [{ os: "default", uri: href }],
       },
     ];
@@ -261,7 +261,7 @@ export function buildTelegramSendMessageBody(
     `<i>${escapeTelegramHtml(rule)}</i>`,
   ];
   if (href) {
-    parts.push(`<a href="${escapeTelegramAttr(href)}">Open in Telemetry Tracker</a>`);
+    parts.push(`<a href="${escapeTelegramAttr(href)}">Open in NetPulse</a>`);
   }
   return JSON.stringify({
     chat_id: config.chatId,

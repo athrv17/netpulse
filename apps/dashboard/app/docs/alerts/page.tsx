@@ -6,7 +6,7 @@ import { DocsArticle } from "@/app/components/docs/DocsArticle";
 export const metadata: Metadata = {
   title: "Alerts",
   description:
-    "Which Telemetry Tracker alert rules fire on ingest, and which ones need the scheduled evaluator cron.",
+    "Which NetPulse alert rules fire on ingest, and which ones need the scheduled evaluator cron.",
   alternates: { canonical: "./" },
 };
 
@@ -47,8 +47,8 @@ export default function DocsAlertsPage() {
         These do nothing until <code>node dist/jobs/run-alert-rules-evaluator.js</code> runs. The
         intended cadence is every 5 minutes. Hosted cloud runs that as a Railway cron. A self-hosted
         install must schedule it separately. That process needs both{" "}
-        <code>RESEND_API_KEY</code> and <code>TELEMETRY_EMAIL_FROM</code> (either alone is not
-        enough). Alert email links use <code>TELEMETRY_DASHBOARD_ORIGIN</code>, not{" "}
+        <code>RESEND_API_KEY</code> and <code>NETPULSE_EMAIL_FROM</code> (either alone is not
+        enough). Alert email links use <code>NETPULSE_DASHBOARD_ORIGIN</code>, not{" "}
         <code>DASHBOARD_ORIGIN</code>. Without those, evaluation still fires in-app alerts while
         email stays silent.
       </p>
@@ -83,7 +83,7 @@ await flush();                          // send before the job exits (Node SDK >
       <p>
         In a short-lived Node process, <code>await flush()</code> after the last{" "}
         <code>trackEvent()</code> so the event is sent before the process exits (import{" "}
-        <code>flush</code> from <code>@telemetry-tracker/node</code>; requires 1.4.2 or later). See{" "}
+        <code>flush</code> from <code>@netpulse/node</code>; requires 1.4.2 or later). See{" "}
         <Link href="/docs/node">Node SDK</Link>.
       </p>
       <p>

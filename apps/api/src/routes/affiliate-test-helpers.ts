@@ -25,8 +25,8 @@ export const AFFILIATE_TEST_ENV_KEYS = [
   "STRIPE_WEBHOOK_SECRET",
   "STRIPE_PRICE_PRO",
   "STRIPE_PRICE_BUSINESS",
-  "TELEMETRY_DASHBOARD_ORIGIN",
-  "TELEMETRY_ALLOW_REGISTRATION",
+  "NETPULSE_DASHBOARD_ORIGIN",
+  "NETPULSE_ALLOW_REGISTRATION",
   "AFFILIATE_ADMIN_EMAILS",
 ] as const;
 
@@ -55,8 +55,8 @@ export function applyAffiliateTestEnv(overrides: Record<string, string> = {}): v
   process.env.STRIPE_WEBHOOK_SECRET = STRIPE_TEST_WEBHOOK_SECRET;
   process.env.STRIPE_PRICE_PRO = STRIPE_PRICE_PRO_TEST;
   process.env.STRIPE_PRICE_BUSINESS = STRIPE_PRICE_BUSINESS_TEST;
-  process.env.TELEMETRY_DASHBOARD_ORIGIN = "https://test.example.com";
-  process.env.TELEMETRY_ALLOW_REGISTRATION = "true";
+  process.env.NETPULSE_DASHBOARD_ORIGIN = "https://test.example.com";
+  process.env.NETPULSE_ALLOW_REGISTRATION = "true";
   process.env.AFFILIATE_ADMIN_EMAILS = "founder@example.com";
   Object.assign(process.env, overrides);
 }

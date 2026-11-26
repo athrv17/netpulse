@@ -8,7 +8,7 @@ import { fetchPlatformVersion } from "@/lib/platform-version-server";
 
 export const dynamic = "force-dynamic";
 
-const GITHUB_ISSUES_URL = "https://github.com/Telemetry-Tracker/telemetry-tracker/issues";
+const GITHUB_ISSUES_URL = "https://github.com/athrv17/netpulse/issues";
 
 export default async function SupportSettingsPage() {
   const version = await fetchPlatformVersion();
@@ -17,7 +17,7 @@ export default async function SupportSettingsPage() {
     <>
       <SettingsPageHeader
         title="Contact support"
-        description="Get help with Telemetry Tracker — self-hosted or cloud."
+        description="Get help with NetPulse — self-hosted or cloud."
       />
       <SettingsPageBody>
         <Section title="Get help">

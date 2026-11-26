@@ -1,15 +1,15 @@
 # Production readiness checklist
 
-Use this before exposing Telemetry Tracker on the public internet or handing it to a production team. For tagging, GitHub Releases, and the Railway deploy runbook, see [RELEASE.md](./RELEASE.md).
+Use this before exposing NetPulse on the public internet or handing it to a production team. For tagging, GitHub Releases, and the Railway deploy runbook, see [RELEASE.md](./RELEASE.md).
 
 ## Security
 
 | Item | Action |
 |------|--------|
 | Ingest auth | **`INGEST_ALLOW_UNAUTHENTICATED` must be off** in production. SDKs must send `apiKey` (`tt_live_…`). |
-| Dashboard reads | With `NODE_ENV=production`, `GET /api/*` requires a session. Do not set `TELEMETRY_ALLOW_UNAUTHENTICATED_READS` unless you have a deliberate legacy tooling need. |
+| Dashboard reads | With `NODE_ENV=production`, `GET /api/*` requires a session. Do not set `NETPULSE_ALLOW_UNAUTHENTICATED_READS` unless you have a deliberate legacy tooling need. |
 | CORS | Set `CORS_ORIGINS` or `DASHBOARD_ORIGIN` so only your dashboard origin can call the API with credentials. |
-| Registration | After bootstrap, set `TELEMETRY_ALLOW_REGISTRATION=false` (or omit) for invite-only; `true` for open signups. See [REGISTRATION-POLICY.md](./REGISTRATION-POLICY.md). |
+| Registration | After bootstrap, set `NETPULSE_ALLOW_REGISTRATION=false` (or omit) for invite-only; `true` for open signups. See [REGISTRATION-POLICY.md](./REGISTRATION-POLICY.md). |
 | Secrets | Store `DATABASE_URL`, Stripe keys, and API keys in your platform secret manager — never in git. |
 | HTTPS | Terminate TLS at your reverse proxy / Railway / load balancer for both API and dashboard. |
 
@@ -22,7 +22,7 @@ Use this before exposing Telemetry Tracker on the public internet or handing it 
 | Retention | Schedule the retention job nightly (see [RAILWAY.md](./RAILWAY.md#retention-cron)). Without it, telemetry grows until manual cleanup. Verify locally with `pnpm --filter api retention -- --dry-run`. |
 | Alert rules evaluator | For schedule-oriented CUSTOM AlertRule conditions (`HEARTBEAT`, `NO_EVENTS`, …), run the `alert-rules-evaluator` cron (see [RAILWAY.md](./RAILWAY.md#alert-rules-evaluator-cron)). Manual Railway wiring — not auto-provisioned. Leave any `brief-worker` service alone. |
 | Alert webhooks | Run the always-on `alert-webhook-worker` (see [RAILWAY.md](./RAILWAY.md#alert-webhook-worker)). Without it, `PENDING` deliveries stay queued after alerts fire. |
-| Health | Set `HEALTH_CHECK_DATABASE=true` on the API so `GET /health` verifies Postgres and reports `database_latency_ms`. Optional `HEALTH_DETAILED=true` adds uptime and Node version. `/health` `version` is set at build from CHANGELOG; override with `TELEMETRY_API_VERSION` only if needed. |
+| Health | Set `HEALTH_CHECK_DATABASE=true` on the API so `GET /health` verifies Postgres and reports `database_latency_ms`. Optional `HEALTH_DETAILED=true` adds uptime and Node version. `/health` `version` is set at build from CHANGELOG; override with `NETPULSE_API_VERSION` only if needed. |
 | Observability | Optional `SENTRY_DSN` on the API for uncaught errors. External uptime on `/health` and dashboard — see [MONITORING.md](./MONITORING.md). Monitor API 5xx, ingest 429 rate, and disk/DB size. `GET /health` reports `"email":"configured"` or `"not_configured"`, plus `version` on every response. |
 | Rate limits | Tune `RATE_LIMIT_*` env vars if you see false positives from shared IPs. Per-project ingest RPS follows plan tiers in `apps/api/src/config/plans.ts`. |
 
@@ -65,5 +65,5 @@ Manually verify: login, overview loads, ingest with API key returns 200. Full E2
 ## Known limitations (v1)
 
 - Per-project ingest RPS bucket is **in-memory** (single API process). Horizontal scaling needs a shared rate limiter later.
-- Password reset in production requires **`RESEND_API_KEY`** and **`TELEMETRY_EMAIL_FROM`** on the API (see [BILLING.md](./BILLING.md)); without them, admins must share reset links manually. Setup runbook: [BILLING.md → Production setup](./BILLING.md#production-setup-hosted-cloud).
+- Password reset in production requires **`RESEND_API_KEY`** and **`NETPULSE_EMAIL_FROM`** on the API (see [BILLING.md](./BILLING.md)); without them, admins must share reset links manually. Setup runbook: [BILLING.md → Production setup](./BILLING.md#production-setup-hosted-cloud).
 - Project alert webhooks (HTTPS) and first-party Slack / Discord / Teams / Telegram destinations ship under Alerts → Delivery — see [ALERT-WEBHOOKS.md](./ALERT-WEBHOOKS.md). Configurable Alert Rules: [ALERT-RULES.md](./ALERT-RULES.md).

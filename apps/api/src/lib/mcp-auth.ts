@@ -17,7 +17,7 @@ export function verifyReadTokenHash(value: string, hash: string): boolean {
   if (!parts || !/^[a-f0-9]{64}$/.test(hash)) return false;
   return timingSafeEqual(Buffer.from(hashReadToken(parts[1]!, parts[2]!), "hex"), Buffer.from(hash, "hex"));
 }
-export const mcpEnabled = () => process.env.TELEMETRY_MCP_ENABLED === "true";
+export const mcpEnabled = () => process.env.NETPULSE_MCP_ENABLED === "true";
 
 export async function authenticateMcp(authorization: string | undefined) {
   const value = authorization?.startsWith("Bearer ") ? authorization.slice(7) : "";

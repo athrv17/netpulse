@@ -6,10 +6,10 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { API_BASE_URL } from "@/lib/api-url";
 import { getCookieConsentChoiceFromCookies, applyCookieConsentFromForm } from "@/lib/cookie-consent-server";
-import { TELEMETRY_ORG_COOKIE } from "@/lib/dashboard-org";
+import { NETPULSE_ORG_COOKIE } from "@/lib/dashboard-org";
 import {
-  TELEMETRY_PROJECT_COOKIE,
-  TELEMETRY_SESSION_COOKIE,
+  NETPULSE_PROJECT_COOKIE,
+  NETPULSE_SESSION_COOKIE,
   getDashboardSessionId,
 } from "@/lib/dashboard-project";
 
@@ -79,18 +79,18 @@ async function setBootstrapPreferenceCookies(
   organizationId: string | undefined
 ): Promise<void> {
   if (projectId) {
-    c.set(TELEMETRY_PROJECT_COOKIE, projectId, {
+    c.set(NETPULSE_PROJECT_COOKIE, projectId, {
       ...cookieBase(),
       maxAge: PROJECT_MAX_AGE,
     });
   }
   if (organizationId) {
-    c.set(TELEMETRY_ORG_COOKIE, organizationId.toLowerCase(), {
+    c.set(NETPULSE_ORG_COOKIE, organizationId.toLowerCase(), {
       ...cookieBase(),
       maxAge: PROJECT_MAX_AGE,
     });
   } else {
-    c.set(TELEMETRY_ORG_COOKIE, "", { ...cookieBase(), maxAge: 0 });
+    c.set(NETPULSE_ORG_COOKIE, "", { ...cookieBase(), maxAge: 0 });
   }
 }
 
@@ -124,7 +124,7 @@ export async function login(
     return { ok: false, error: "Invalid response from server" };
   }
   const c = await cookies();
-  c.set(TELEMETRY_SESSION_COOKIE, sessionId, {
+  c.set(NETPULSE_SESSION_COOKIE, sessionId, {
     ...cookieBase(),
     maxAge: SESSION_MAX_AGE,
   });
@@ -207,7 +207,7 @@ export async function register(
     return { ok: false, error: "Invalid response from server" };
   }
   const c = await cookies();
-  c.set(TELEMETRY_SESSION_COOKIE, sessionId, {
+  c.set(NETPULSE_SESSION_COOKIE, sessionId, {
     ...cookieBase(),
     maxAge: SESSION_MAX_AGE,
   });
@@ -245,9 +245,9 @@ export async function logout(): Promise<void> {
     }
   }
   const c = await cookies();
-  clearCookie(c, TELEMETRY_SESSION_COOKIE);
-  clearCookie(c, TELEMETRY_ORG_COOKIE);
-  clearCookie(c, TELEMETRY_PROJECT_COOKIE);
+  clearCookie(c, NETPULSE_SESSION_COOKIE);
+  clearCookie(c, NETPULSE_ORG_COOKIE);
+  clearCookie(c, NETPULSE_PROJECT_COOKIE);
 }
 
 export async function logoutAction(): Promise<void> {

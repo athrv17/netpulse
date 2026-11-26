@@ -158,7 +158,7 @@ describe("getBriefCircuitBreaker", () => {
 
   it("uses default failure threshold when circuit env values are invalid", () => {
     const breaker = getBriefCircuitBreaker("http://127.0.0.1:3100", {
-      TELEMETRY_AI_BRIEF_CIRCUIT_FAILURE_THRESHOLD: "not-a-number",
+      NETPULSE_AI_BRIEF_CIRCUIT_FAILURE_THRESHOLD: "not-a-number",
     });
     for (let i = 0; i < BRIEF_CIRCUIT_FAILURE_THRESHOLD - 1; i += 1) {
       breaker.recordFailure();

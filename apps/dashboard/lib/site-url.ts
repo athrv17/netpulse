@@ -58,7 +58,7 @@ export function metadataBaseOrFallback(): URL {
   return (
     resolveMetadataBase() ??
     (process.env.NODE_ENV === "production"
-      ? new URL("https://telemetry-tracker.com")
+      ? new URL("http://localhost:3000")
       : new URL("http://localhost:3000"))
   );
 }

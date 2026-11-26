@@ -1,321 +1,97 @@
-🇩🇪 Deutsch: [README.de.md](README.de.md)
-🇪🇸 Español: [README.es.md](README.es.md)
-🇫🇷 Français: [README.fr.md](README.fr.md)
-# Telemetry Tracker
+# NetPulse
 
-![License](https://img.shields.io/github/license/Telemetry-Tracker/telemetry-tracker)
-![GitHub Stars](https://img.shields.io/github/stars/Telemetry-Tracker/telemetry-tracker)
-![GitHub Issues](https://img.shields.io/github/issues/Telemetry-Tracker/telemetry-tracker)
-![CI](https://github.com/Telemetry-Tracker/telemetry-tracker/actions/workflows/ci.yml/badge.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
-[![npm version](https://img.shields.io/npm/v/@telemetry-tracker/core)](https://www.npmjs.com/package/@telemetry-tracker/core)
-[![npm downloads](https://img.shields.io/npm/dm/@telemetry-tracker/core)](https://www.npmjs.com/package/@telemetry-tracker/core)
-[![XERJ Corpus Hub contributor](https://hub.xerj.org/contributors/unjica/badge.svg)](https://hub.xerj.org/contributors/unjica.html)
+Self-hosted network device monitoring. NetPulse polls switches, access points, and servers over SNMP, evaluates alert rules against what it sees, delivers alerts to webhooks, and shows everything on a live multi-tenant dashboard.
 
-<p align="center">
-  <strong>Open-source error tracking, product analytics, and session telemetry.</strong>
-</p>
+> Status: Phase 1 (platform rebrand) is complete. Device monitoring, live updates, horizontal-scale ingestion, and the AI assistant are tracked in the [roadmap](#roadmap) and specified in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
 
-<p align="center">
-  Lightweight and self-hosted for your own infrastructure—or use the <strong>official hosted cloud</strong> at
-  <a href="https://telemetry-tracker.com">telemetry-tracker.com</a> with Stripe billing (EUR).
-</p>
+## What is in the box
 
-<p align="center">
-  <a href="https://telemetry-tracker.com">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="apps/dashboard/public/screenshot-dashboard-dark.png" />
-      <img src="apps/dashboard/public/screenshot-dashboard-light.png" alt="Dashboard overview with errors, events, sessions, and performance metrics" width="920" />
-    </picture>
-  </a>
-</p>
+| Piece | Path | Notes |
+|---|---|---|
+| API | `apps/api` | Fastify 5 + Prisma 6 on PostgreSQL 16. Ingest endpoints, org/project/API-key multi-tenancy, OWNER/EDITOR/VIEWER roles, alert rules, Postgres-backed webhook delivery queue, retention job, read-only MCP server. |
+| Dashboard | `apps/dashboard` | Next.js 15 (App Router) with Tailwind, SWR and Recharts. Overview, errors, events, sessions, check-ins, alerts, settings. |
+| SDKs | `packages/telemetry-core`, `packages/telemetry-node` | `@netpulse/core` (browser / framework-agnostic) and `@netpulse/node` for remote agents. |
+| Self-host | `selfhost/`, `Dockerfile`, `docker-compose.yml` | Docker images for API and dashboard; compose file for local Postgres. |
 
-<p align="center">
-  <sub><strong>Overview</strong> — KPI cards, event trends, top errors, releases, and performance metrics (light/dark).</sub>
-</p>
+## Stack
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="apps/dashboard/public/screenshot-errors-dark.png" />
-    <img src="apps/dashboard/public/screenshot-errors-light.png" alt="Errors page with KPIs, trends, top error types, and grouped error table" width="920" />
-  </picture>
-</p>
+TypeScript end to end. Fastify, Prisma, PostgreSQL, Next.js/React, Tailwind, Vitest, pnpm workspaces, Docker.
 
-<p align="center">
-  <sub><strong>Errors</strong> — KPIs, trends by type, top errors, and a filterable grouped error table (light/dark).</sub>
-</p>
+## Quick start
 
----
-
-## Features
-
-| Feature | Supported |
-|---------|-----------|
-| Errors | ✅ |
-| Events | ✅ |
-| Sessions | ✅ |
-| Performance / Web Vitals | ✅ |
-| Releases | ✅ |
-| Global search | ✅ |
-| Organizations | ✅ |
-| Projects | ✅ |
-| API keys | ✅ |
-| Dashboard | ✅ |
-| REST API | ✅ |
-| SDKs (`@telemetry-tracker/*`) | ✅ |
-| Self-hosted | ✅ |
-| Hosted cloud ([telemetry-tracker.com](https://telemetry-tracker.com)) | ✅ |
-| Paid plans (Free / Pro / Business, EUR via Stripe) | ✅ |
-| Alerting (notifications & channels) | ✅ |
-| Alert rules (conditions & destinations) | ✅ |
-| Source maps | ✅ |
-
-Alert delivery is in-app notifications, email, HTTPS webhooks, Slack, Discord, Microsoft Teams and Telegram. Slack, Discord and Microsoft Teams take incoming webhook URLs (Teams uses legacy Office 365 MessageCard webhooks). Telegram takes a Bot API `sendMessage` URL plus a chat id. These are not OAuth app installs. The dashboard rule editor authors error-count and "no events" (business heartbeat) conditions; other condition types are API-only.
-
-Self-host setup: [DEPLOYMENT.md](DEPLOYMENT.md)
-
----
-
-## Why Telemetry Tracker?
-
-Telemetry Tracker provides the core building blocks most applications need—error tracking, product analytics events and session telemetry—without the complexity of enterprise observability platforms.
-
-- Self-hosted for your own products
-- Official hosted cloud with EUR billing
-- Lightweight
-- Simple APIs
-- Open source ([MIT](LICENSE))
-- Easy to deploy ([DEPLOYMENT.md](DEPLOYMENT.md))
-
----
-
-## Architecture
-
-```
-Client SDK
-    ↓  ingest (API key)
-   API  ←──  Dashboard (session auth)
-    ↓
- PostgreSQL
-```
-
-Apps send errors, events, and sessions to the **API** via `@telemetry-tracker/*`. The **dashboard** reads telemetry through the same API—never directly from the database.
-
----
-
-## 🚀 Quick Start
-
-Get Telemetry Tracker running locally in under 5 minutes.
-
-**Prerequisites:** Node.js 18+, pnpm 9, PostgreSQL 16 (Docker works).
+Requirements: Node 20+, pnpm 9, Docker (for Postgres).
 
 ```bash
-git clone https://github.com/Telemetry-Tracker/telemetry-tracker.git
-cd telemetry-tracker
+git clone https://github.com/athrv17/netpulse.git
+cd netpulse
 pnpm install
+
+# 1. Database
 docker compose up -d
+
+# 2. Config
 cp apps/api/.env.example apps/api/.env
 cp apps/dashboard/.env.example apps/dashboard/.env
+# For the first account, set NETPULSE_ALLOW_REGISTRATION=true in apps/api/.env
+
+# 3. Schema
 pnpm db:migrate
+
+# 4. Run (two terminals)
+pnpm dev:api        # http://localhost:3001
+pnpm dev:dashboard  # http://localhost:3000
 ```
 
-In two terminals:
+Open http://localhost:3000, register, create an organization and a project, then generate an API key under Settings.
+
+Useful scripts:
 
 ```bash
-pnpm dev:api        # API → http://localhost:3001
-pnpm dev:dashboard  # Dashboard → http://localhost:3000
+pnpm lint                               # eslint across apps and packages
+pnpm test                               # API + dashboard + SDK unit tests (no DB needed)
+pnpm --filter api retention             # prune old data per project retention
+pnpm --filter api alert-rules-evaluator # evaluate scheduled alert conditions once
+pnpm --filter api alert-webhook-worker  # drain the webhook delivery queue
+pnpm db:studio                          # Prisma Studio
 ```
 
-Then:
+### If you are behind a corporate proxy
 
-1. Open **http://localhost:3000**, click **Start tracking**, and create an account.
-2. Create an **organization** and **project** in Organization settings.
-3. Create an **API key** under Settings → API keys (copy the `tt_live_…` secret once).
-4. Instrument your app (see SDK example below) and check **Overview** in the dashboard.
+Prisma downloads its query engine at install time. On networks that re-sign TLS, point Node at your CA bundle before running `pnpm install` or any `prisma` command:
 
----
-
-## SDK
-
-Works with:
-
-- ✓ **React / Vue** — `@telemetry-tracker/core`
-- ✓ **Next.js** — `@telemetry-tracker/next`
-- ✓ **Node / NestJS** — `@telemetry-tracker/node`
-- ✓ **Nuxt** — `@telemetry-tracker/core` ([guide](docs/sdk-nuxt.md))
-- ✓ **React Native** — `@telemetry-tracker/react-native`
-- ✓ **Vanilla JS** — `@telemetry-tracker/core`
-
-Guides: [core](docs/sdk-core.md) · [Next.js](docs/sdk-next.md) · [Node](docs/sdk-node.md) · [NestJS](docs/sdk-nestjs.md) · [Vue](docs/sdk-vue.md) · [Nuxt](docs/sdk-nuxt.md) · [React Native](docs/sdk-react-native.md) · [Vite plugin](docs/sdk-vite.md)
-
-### Example
-
-Install from npm:
+```powershell
+$env:NODE_EXTRA_CA_CERTS = "C:\path\to\corporate-ca-bundle.pem"
+```
 
 ```bash
-pnpm add @telemetry-tracker/core
+export NODE_EXTRA_CA_CERTS=/path/to/corporate-ca-bundle.pem
 ```
 
-```ts
-import { init, trackEvent, trackError } from "@telemetry-tracker/core";
+## Configuration
 
-init({
-  ingestUrl: "http://localhost:3001",
-  app: "my-app",
-  apiKey: process.env.TELEMETRY_API_KEY!, // tt_live_… from dashboard
-  environment: "development",
-});
-
-trackEvent("user_registered");
-trackError(new Error("Something broke"));
-```
-
----
-
-## 🏗 Project Structure
-
-```
-apps/
-  api/          # Fastify ingest + read API, Prisma, auth, billing
-  dashboard/    # Next.js UI
-
-packages/
-  telemetry-core/
-  telemetry-node/
-  telemetry-next/
-  telemetry-react-native/
-  telemetry-vite-plugin/
-```
-
----
-
-## Built With
-
-- [Next.js](https://nextjs.org/) — dashboard
-- [Fastify](https://fastify.dev/) — API
-- [Prisma](https://www.prisma.io/) — ORM & migrations
-- [PostgreSQL](https://www.postgresql.org/) — database
-- [TypeScript](https://www.typescriptlang.org/)
-- [pnpm](https://pnpm.io/) — monorepo
-- [Docker](https://www.docker.com/) — local development (Postgres via `docker compose`; dashboard production image)
-
----
+All platform settings use the `NETPULSE_*` prefix (dashboard browser settings use `NEXT_PUBLIC_NETPULSE_*`). See `apps/api/.env.example` and `apps/dashboard/.env.example` for the full list. Legacy `TELEMETRY_*` names are still accepted for one release and mapped with a warning at startup.
 
 ## Roadmap
 
-Shipped capabilities are in **[Features](#features)** above. What follows is **planned and exploring work**—grouped by area, not a release schedule. Items marked *Coming soon* in the dashboard match this list ([#96](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/96)).
+1. **Phase 1 — Rebrand** (done): NetPulse naming, `@netpulse/*` packages, `NETPULSE_*` env, hosted-cloud marketing and billing removed.
+2. **Phase 2 — SNMP device monitoring**: `Device` and `DeviceSample` models, lease-based poller, device CRUD, `DEVICE_UNREACHABLE` / `DEVICE_LATENCY` alert conditions, devices dashboard, sample retention.
+3. **Phase 3 — Live updates**: WebSocket endpoint on the API with ticket-based auth; dashboard devices page subscribes instead of polling.
+4. **Phase 4 — Horizontal scale**: Redis Streams ingest with consumer-group writers, Redis pub/sub fan-out across two API instances behind Nginx, k6 load test with 10k simulated devices.
+5. **Phase 5 — AI assistant**: natural-language queries over device and error telemetry, z-score anomaly detection, generated incident summaries.
 
-| Status | Meaning |
-|--------|---------|
-| **Planned** | Scoped or tracked in a GitHub issue |
-| **Exploring** | Labeled *Coming soon* in the product; timing and scope TBD |
+Details for every phase, including files to touch and verification steps, are in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
 
-<details>
-<summary><strong>Planned & exploring</strong> (9 areas — Observability, Platform, Account)</summary>
+## Documentation
 
-### Observability
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — request flow, data model, workers
+- [docs/ALERT-RULES.md](docs/ALERT-RULES.md) and [docs/ALERT-WEBHOOKS.md](docs/ALERT-WEBHOOKS.md)
+- [docs/CHECK-INS.md](docs/CHECK-INS.md), [docs/PII-SCRUBBING.md](docs/PII-SCRUBBING.md), [docs/RBAC.md](docs/RBAC.md)
+- [DEPLOYMENT.md](DEPLOYMENT.md) — self-hosting with Docker
 
-| Area | Status |
-|------|--------|
-| Traces | Exploring |
-| Logs | Exploring |
+## Credits
 
-### Platform
+NetPulse is built on [Telemetry Tracker](https://github.com/Telemetry-Tracker/telemetry-tracker) (MIT). The original LICENSE is preserved in this repository. Auth, org/project model, alert rules, webhook delivery, and dashboard shell originate from that project.
 
-| Area | Status |
-|------|--------|
-| Custom dashboards | Planned |
-| Feature flags | Exploring |
-| Export reports | Exploring |
+## License
 
-### Account & organization
-
-| Area | Status |
-|------|--------|
-| Team audit log | Planned |
-| Integrations | Exploring |
-| Profile, preferences & security | Exploring |
-
-</details>
-
-Have an idea? [Open a feature request](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/new?template=feature_request.md).
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and what CI runs.
-
-Good places to start:
-
-- [**Good first issues**](https://github.com/Telemetry-Tracker/telemetry-tracker/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-- [help wanted](https://github.com/Telemetry-Tracker/telemetry-tracker/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) issues
-
-Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately via [SECURITY.md](SECURITY.md)—not public issues.
-
----
-
-## 📚 Documentation
-
-| Topic | Doc |
-|-------|-----|
-| Architecture overview | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Product roadmap milestones | [docs/ROADMAP.md](docs/ROADMAP.md) |
-| Alert rules | [docs/ALERT-RULES.md](docs/ALERT-RULES.md) |
-| Alert webhooks / delivery | [docs/ALERT-WEBHOOKS.md](docs/ALERT-WEBHOOKS.md) |
-| Deploy (overview) | [DEPLOYMENT.md](DEPLOYMENT.md) |
-| Railway setup & troubleshooting | [docs/RAILWAY.md](docs/RAILWAY.md) |
-| Stripe & Resend (optional) | [docs/BILLING.md](docs/BILLING.md) |
-| Product update emails | [docs/MARKETING-EMAIL.md](docs/MARKETING-EMAIL.md) |
-| Production checklist | [docs/PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md) |
-| Releases & deploy runbook | [docs/RELEASE.md](docs/RELEASE.md) |
-| Changelog | [CHANGELOG.md](CHANGELOG.md) |
-| RBAC & org model | [docs/RBAC.md](docs/RBAC.md) |
-| Plans & ingest auth | [docs/ENTITLEMENTS.md](docs/ENTITLEMENTS.md) |
-| Ingest PII scrubbing | [docs/PII-SCRUBBING.md](docs/PII-SCRUBBING.md) |
-| SDK guides | [docs/sdk-core.md](docs/sdk-core.md), [docs/sdk-next.md](docs/sdk-next.md), [docs/sdk-node.md](docs/sdk-node.md), [docs/sdk-nestjs.md](docs/sdk-nestjs.md), [docs/sdk-vue.md](docs/sdk-vue.md), [docs/sdk-nuxt.md](docs/sdk-nuxt.md), [docs/sdk-react-native.md](docs/sdk-react-native.md), [docs/sdk-vite.md](docs/sdk-vite.md) |
-| Source maps | [docs/source-maps.md](docs/source-maps.md) |
-
-**Publish SDK packages:** from a clean tagged checkout, `npm login` → `pnpm publish:packages` (optional `--only=core,node,vite-plugin`). See [CONTRIBUTING.md](CONTRIBUTING.md) and root `package.json` scripts.
-
-**GitHub social preview:** In repo **Settings → General → Social preview**, use `https://telemetry-tracker.com/og-banner.png` (1024×409 marketing banner) once the dashboard is deployed. Install path for docs and marketing: `@telemetry-tracker/core` (see npm badges above).
-
----
-
-## ❤️ Support the Project
-
-If you find Telemetry Tracker useful:
-
-- ⭐ Star this repository
-- 🐛 [Report bugs](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/new?template=bug_report.md)
-- 💡 [Suggest features](https://github.com/Telemetry-Tracker/telemetry-tracker/issues/new?template=feature_request.md)
-- 🤝 Open a pull request against **`develop`** ([CONTRIBUTING.md](CONTRIBUTING.md))
-
----
-
-## 📄 License, trademark & hosting
-
-### Software (MIT)
-
-This project’s **source code** is licensed under the [MIT License](LICENSE). You may use, modify, self-host, and distribute the software under those terms, including the copyright notice in copies you distribute.
-
-MIT covers **copyright on the code**. It does not grant rights to use the **Telemetry Tracker** name or branding in ways that suggest Tacko operates or endorses your service. See [TRADEMARK.md](TRADEMARK.md).
-
-### Self-hosting
-
-You may run Telemetry Tracker on infrastructure you control for your own applications — no separate permission required under MIT.
-
-### Official hosted cloud
-
-The **managed service** at [telemetry-tracker.com](https://telemetry-tracker.com) is operated by [Tacko](https://tacko.io). **Pro** and **Business** plans there are billed in **EUR** via Stripe.
-
-### Brand & competing hosted services
-
-Do not offer a multi-tenant hosted service **to third parties** using the **Telemetry Tracker** name, logo, or marketing as if it were the official product. Forks and internal deployments should use a **distinct name** unless you have written permission from Tacko.
-
-Details and examples: **[TRADEMARK.md](TRADEMARK.md)** · Partnerships: [info@telemetry-tracker.com](mailto:info@telemetry-tracker.com)
-
-## Contributing
-
-<!-- gfi-323 -->
-Thanks for considering a contribution! See open issues labeled `good first issue`.
+MIT. See [LICENSE](LICENSE).

@@ -1,4 +1,4 @@
-# @telemetry-tracker/core
+# @netpulse/core
 
 Shared SDK used by all platform packages. Use it directly in any JavaScript/TypeScript app (browser, Node, React Native) when you don’t need framework-specific helpers.
 
@@ -7,10 +7,10 @@ Shared SDK used by all platform packages. Use it directly in any JavaScript/Type
 In a monorepo workspace:
 
 ```bash
-pnpm add @telemetry-tracker/core
+pnpm add @netpulse/core
 ```
 
-Or link via workspace: depend on `"@telemetry-tracker/core": "workspace:*"` in your app’s `package.json`.
+Or link via workspace: depend on `"@netpulse/core": "workspace:*"` in your app’s `package.json`.
 
 ## API
 
@@ -19,7 +19,7 @@ Or link via workspace: depend on `"@telemetry-tracker/core": "workspace:*"` in y
 Call once at app startup.
 
 ```ts
-import { init } from "@telemetry-tracker/core";
+import { init } from "@netpulse/core";
 
 init({
   ingestUrl: "https://your-api.example.com",  // base URL of the ingest API (no trailing slash)
@@ -46,7 +46,7 @@ Returns `{ "Content-Type": "application/json", Authorization: "Bearer …" }` wh
 Send a named event with optional properties.
 
 ```ts
-import { trackEvent } from "@telemetry-tracker/core";
+import { trackEvent } from "@netpulse/core";
 
 trackEvent("button_click", { button: "submit", page: "/checkout" });
 ```
@@ -58,7 +58,7 @@ Events are either sent immediately or queued and sent in batches (see `batchInte
 Send an error and optional context. The server groups errors by message + first stack line.
 
 ```ts
-import { trackError } from "@telemetry-tracker/core";
+import { trackError } from "@netpulse/core";
 
 try {
   await doSomething();
@@ -75,7 +75,7 @@ try {
 Record a screen/view (sent as an event with name `$screen` and property `name`). Names starting with `$` are **auto-captured** SDK events; other names are **custom** events in the dashboard.
 
 ```ts
-import { screen } from "@telemetry-tracker/core";
+import { screen } from "@netpulse/core";
 
 screen("/home");
 screen("Settings");
@@ -106,7 +106,7 @@ The dashboard **Performance** page aggregates ingested `$web_vital` samples via 
 Set the current user id for subsequent events and errors.
 
 ```ts
-import { identify } from "@telemetry-tracker/core";
+import { identify } from "@netpulse/core";
 
 identify("user-123");
 identify(null);  // clear
@@ -124,7 +124,7 @@ Client-side redaction of common PII and secrets before anything is sent. Off by 
 
 ### `shutdown()`
 
-Stops ingesting: flushes queued events, clears the batch timer, ends the session and clears the config. Use it in tests, on logout when you want to stop tracking, or before a short-lived process exits. `@telemetry-tracker/next` re-exports it; Node users can import it from `@telemetry-tracker/core`.
+Stops ingesting: flushes queued events, clears the batch timer, ends the session and clears the config. Use it in tests, on logout when you want to stop tracking, or before a short-lived process exits. `@netpulse/next` re-exports it; Node users can import it from `@netpulse/core`.
 
 ### Helpers
 
@@ -140,12 +140,12 @@ When `batchInterval > 0` (default), `trackEvent` and `screen` are queued and sen
 ## Usage without a framework package
 
 ```ts
-import { init, trackEvent, trackError, screen, identify } from "@telemetry-tracker/core";
+import { init, trackEvent, trackError, screen, identify } from "@netpulse/core";
 
 init({
   ingestUrl: "http://localhost:3001",
   app: "my-app",
-  apiKey: process.env.TELEMETRY_API_KEY, // tt_live_… from dashboard
+  apiKey: process.env.NETPULSE_API_KEY, // tt_live_… from dashboard
   environment: "development",
 });
 

@@ -2,7 +2,7 @@ import { cache } from "react";
 import { fetchDashboardBootstrap } from "@/lib/dashboard-bootstrap-server";
 
 /** Cookie storing the active dashboard organization (matches API `X-Organization-Id`). */
-export const TELEMETRY_ORG_COOKIE = "telemetry_organization_id";
+export const NETPULSE_ORG_COOKIE = "telemetry_organization_id";
 
 export type DashboardOrganizationRow = { id: string; name: string };
 

@@ -5,7 +5,7 @@ import {
 } from "../lib/email.js";
 
 const CONTACT_INBOX =
-  process.env.CONTACT_INBOX_EMAIL?.trim() || "info@telemetry-tracker.com";
+  process.env.CONTACT_INBOX_EMAIL?.trim() || "info@netpulse.local";
 
 const TOPICS = new Set(["general", "support", "security", "business", "other"]);
 
@@ -80,8 +80,8 @@ function contactDeliveryError(result: { status?: number; error?: string }): stri
     resendMessage.includes("resend.dev")
   ) {
     return (
-      `Email delivery is blocked by Resend: verify telemetry-tracker.com (or your sending domain) in the Resend dashboard ` +
-      `and set TELEMETRY_EMAIL_FROM to an address on that domain (e.g. Telemetry <info@telemetry-tracker.com>). ` +
+      `Email delivery is blocked by Resend: verify localhost:3000 (or your sending domain) in the Resend dashboard ` +
+      `and set NETPULSE_EMAIL_FROM to an address on that domain (e.g. Telemetry <info@netpulse.local>). ` +
       `Until then, email ${CONTACT_INBOX} directly.`
     );
   }
@@ -136,7 +136,7 @@ export async function contactRoutes(
     const inboxResult = await sendTransactionalEmail({
       to: CONTACT_INBOX,
       replyTo: email,
-      subject: `Telemetry Tracker — ${topicLabel} from ${name}`,
+      subject: `NetPulse — ${topicLabel} from ${name}`,
       html: inboxHtml,
     });
 

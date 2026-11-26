@@ -95,10 +95,10 @@ describe("earning examples derive from the pricing page source", () => {
 
 describe("referral links and codes", () => {
   it("builds hosted referral URLs for every destination", () => {
-    expect(affiliateReferralUrl("Alice")).toBe("https://telemetry-tracker.com/?ref=alice");
-    expect(affiliateReferralUrl("alice", "/pricing")).toBe("https://telemetry-tracker.com/pricing?ref=alice");
+    expect(affiliateReferralUrl("Alice")).toBe("http://localhost:3000/?ref=alice");
+    expect(affiliateReferralUrl("alice", "/pricing")).toBe("http://localhost:3000/pricing?ref=alice");
     for (const d of AFFILIATE_DEEP_LINK_DESTINATIONS) {
-      expect(affiliateReferralUrl("x1", d.path)).toBe(`https://telemetry-tracker.com${d.path}?ref=x1`);
+      expect(affiliateReferralUrl("x1", d.path)).toBe(`http://localhost:3000${d.path}?ref=x1`);
     }
   });
 

@@ -3,7 +3,7 @@ import type { FastifyCorsOptions } from "@fastify/cors";
 /**
  * Production dashboard/API: set `CORS_ORIGINS` to a comma-separated list
  * (e.g. `https://app.example.com,http://localhost:3000`) or a single
- * `DASHBOARD_ORIGIN` / `TELEMETRY_DASHBOARD_ORIGIN`. Browser requests with
+ * `DASHBOARD_ORIGIN` / `NETPULSE_DASHBOARD_ORIGIN`. Browser requests with
  * `credentials` must match one of these.
  *
  * Ingest (`/ingest/*`) allows any origin in production — API keys authenticate
@@ -15,7 +15,7 @@ export function parseDashboardCorsAllowlist(): string[] {
   const raw =
     process.env.CORS_ORIGINS ??
     process.env.DASHBOARD_ORIGIN ??
-    process.env.TELEMETRY_DASHBOARD_ORIGIN ??
+    process.env.NETPULSE_DASHBOARD_ORIGIN ??
     "";
   return raw
     .split(",")

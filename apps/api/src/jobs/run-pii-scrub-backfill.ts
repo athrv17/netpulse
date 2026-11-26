@@ -1,3 +1,4 @@
+import "../lib/env-compat.js";
 /**
  * CLI: opt-in PII scrub backfill for already-stored telemetry.
  *
@@ -39,7 +40,7 @@ Notes:
   - Session emails require BOTH --include-sessions AND project scrubSessionUserEmail=true.
   - Fingerprints are unchanged unless --scrub-fingerprints is set (grouping identity risk).
   - Re-runs are idempotent: already-scrubbed placeholders are skipped.
-  - TELEMETRY_INGEST_PII_SCRUB must not be disabled.
+  - NETPULSE_INGEST_PII_SCRUB must not be disabled.
   - Interrupt with Ctrl+C; already-written batches stay committed (per-row updates).
 
 Examples:

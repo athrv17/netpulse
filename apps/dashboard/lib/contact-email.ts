@@ -1,4 +1,4 @@
-export const CONTACT_EMAIL = "info@telemetry-tracker.com";
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "atharvamahajan17@gmail.com";
 
 export const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`;
 

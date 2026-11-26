@@ -4,11 +4,11 @@
  * Derived at build time in `next.config.ts` from the newest versioned section of the
  * repo-root `CHANGELOG.md` (the same source as the API's `API_VERSION`) and inlined as
  * `process.env.TT_SENTRY_RELEASE`. No Railway variable is needed. Format:
- * `telemetry-tracker-dashboard@1.18.3`. When the version cannot be resolved the release
+ * `netpulse-dashboard@1.18.3`. When the version cannot be resolved the release
  * stays unset (Sentry still sends errors; release-health sessions need a release).
  */
 
-export const DASHBOARD_SENTRY_RELEASE_PREFIX = "telemetry-tracker-dashboard";
+export const DASHBOARD_SENTRY_RELEASE_PREFIX = "netpulse-dashboard";
 
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 

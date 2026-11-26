@@ -1,9 +1,9 @@
-# Telemetry Tracker self-host stack: Postgres + API + dashboard.
+# NetPulse self-host stack: Postgres + API + dashboard.
 #   cd selfhost && cp .env.example .env   # then fill in the three secrets
 #   docker compose up -d
 # The API applies database migrations itself before it starts listening.
 # Postgres is only reachable on the internal Compose network (no published port).
-name: telemetry-tracker
+name: netpulse
 
 x-api-env: &api-env
   NODE_ENV: production
@@ -11,7 +11,7 @@ x-api-env: &api-env
   CHECKIN_ENCRYPTION_KEY: ${CHECKIN_ENCRYPTION_KEY:?set CHECKIN_ENCRYPTION_KEY in selfhost/.env}
   TRUST_RAILWAY_EDGE: "false"
   RESEND_API_KEY: ${RESEND_API_KEY:-}
-  TELEMETRY_EMAIL_FROM: ${TELEMETRY_EMAIL_FROM:-}
+  NETPULSE_EMAIL_FROM: ${NETPULSE_EMAIL_FROM:-}
 
 services:
   postgres:
@@ -33,7 +33,7 @@ services:
     build:
       context: ..
       dockerfile: apps/api/Dockerfile
-    image: telemetry-tracker-api:local
+    image: netpulse-api:local
     restart: unless-stopped
     user: node
     depends_on:
@@ -45,10 +45,10 @@ services:
       PORT: "3001"
       HEALTH_CHECK_DATABASE: "true"
       CORS_ORIGINS: ${DASHBOARD_URL:-http://localhost:3000}
-      TELEMETRY_DASHBOARD_ORIGIN: ${DASHBOARD_URL:-http://localhost:3000}
+      NETPULSE_DASHBOARD_ORIGIN: ${DASHBOARD_URL:-http://localhost:3000}
       DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:3000}
       AFFILIATE_CLIENT_IP_FORWARD_SECRET: ${DASHBOARD_API_SECRET:?set DASHBOARD_API_SECRET in selfhost/.env}
-      TELEMETRY_ALLOW_REGISTRATION: ${TELEMETRY_ALLOW_REGISTRATION:-false}
+      NETPULSE_ALLOW_REGISTRATION: ${NETPULSE_ALLOW_REGISTRATION:-false}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-3001}:3001"
     healthcheck:
@@ -66,7 +66,7 @@ services:
       dockerfile: selfhost/dashboard.Dockerfile
       args:
         NEXT_PUBLIC_SITE_URL: ${DASHBOARD_URL:-http://localhost:3000}
-    image: telemetry-tracker-dashboard:local
+    image: netpulse-dashboard:local
     restart: unless-stopped
     depends_on:
       api:
@@ -88,7 +88,7 @@ services:
   # Optional: alert rules with schedules (HEARTBEAT / NO_EVENTS / check-ins).
   # Start with: docker compose --profile jobs up -d
   alert-rules-evaluator:
-    image: telemetry-tracker-api:local
+    image: netpulse-api:local
     profiles: ["jobs"]
     restart: unless-stopped
     user: node

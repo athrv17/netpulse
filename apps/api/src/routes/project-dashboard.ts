@@ -80,7 +80,7 @@ import {
 } from "../lib/project-slug.js";
 
 const DEFAULT_ORG_ID =
-  process.env.TELEMETRY_ORGANIZATION_ID?.trim() ||
+  process.env.NETPULSE_ORGANIZATION_ID?.trim() ||
   "a0000000-0000-4000-8000-000000000001";
 
 const UUID_RE =

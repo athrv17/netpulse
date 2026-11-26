@@ -95,7 +95,7 @@ export async function createApp(): Promise<FastifyInstance> {
         return reply.code(statusCode).send(body);
       });
       f.get("/", async (_req, reply) =>
-        reply.code(200).send({ service: "telemetry-api", ok: true })
+        reply.code(200).send({ service: "netpulse-api", ok: true })
       );
     }
   );

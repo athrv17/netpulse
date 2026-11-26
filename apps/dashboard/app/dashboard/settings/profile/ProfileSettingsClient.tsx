@@ -91,7 +91,7 @@ export function ProfileSettingsClient({ user }: { user: DashboardUser }) {
     <>
       <SettingsPageHeader
         title="Profile"
-        description="How you appear across Telemetry Tracker. Your display name is visible to other members of your organization."
+        description="How you appear across NetPulse. Your display name is visible to other members of your organization."
         actions={
           <>
             <SettingsBtn variant="ghost" disabled={!dirty || pending} onClick={discard}>

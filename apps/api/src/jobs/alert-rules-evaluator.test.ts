@@ -61,7 +61,7 @@ describe("runAlertRulesEvaluatorSweep", () => {
     const result = await runAlertRulesEvaluatorSweep(prisma, {
       ALERT_RULES_SCHEDULE_INTERVAL_MINUTES: "5",
       RESEND_API_KEY: "re_test",
-      TELEMETRY_EMAIL_FROM: "Telemetry <noreply@example.com>",
+      NETPULSE_EMAIL_FROM: "Telemetry <noreply@example.com>",
     });
     expect(result.email).toBe("configured");
     expect(result.intervalMinutes).toBe(5);

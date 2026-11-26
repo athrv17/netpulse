@@ -81,7 +81,7 @@ describe("API smoke", () => {
     const prevNodeEnv = process.env.NODE_ENV;
     const prevCors = process.env.CORS_ORIGINS;
     process.env.NODE_ENV = "production";
-    process.env.CORS_ORIGINS = "https://telemetry-tracker.com";
+    process.env.CORS_ORIGINS = "http://localhost:3000";
 
     try {
       const prodApp = await createApp();
@@ -112,7 +112,7 @@ describe("API smoke", () => {
     const prevNodeEnv = process.env.NODE_ENV;
     const prevCors = process.env.CORS_ORIGINS;
     process.env.NODE_ENV = "production";
-    process.env.CORS_ORIGINS = "https://telemetry-tracker.com";
+    process.env.CORS_ORIGINS = "http://localhost:3000";
 
     try {
       const prodApp = await createApp();
@@ -137,9 +137,9 @@ describe("API smoke", () => {
 
   it("GET /api/meta/projects returns 401 without session in production", async () => {
     const prevNodeEnv = process.env.NODE_ENV;
-    const prevAllowReads = process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS;
+    const prevAllowReads = process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS;
     process.env.NODE_ENV = "production";
-    delete process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS;
+    delete process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS;
 
     try {
       const res = await app.inject({
@@ -152,8 +152,8 @@ describe("API smoke", () => {
     } finally {
       if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = prevNodeEnv;
-      if (prevAllowReads === undefined) delete process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS;
-      else process.env.TELEMETRY_ALLOW_UNAUTHENTICATED_READS = prevAllowReads;
+      if (prevAllowReads === undefined) delete process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS;
+      else process.env.NETPULSE_ALLOW_UNAUTHENTICATED_READS = prevAllowReads;
     }
   });
 });

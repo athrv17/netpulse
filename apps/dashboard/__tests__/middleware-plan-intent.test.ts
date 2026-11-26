@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
 
 function request(url: string, cookie?: string) {
-  return new NextRequest(new URL(url, "https://telemetry-tracker.com"), {
+  return new NextRequest(new URL(url, "http://localhost:3000"), {
     headers: cookie ? { cookie } : {},
   });
 }
@@ -15,25 +15,25 @@ describe("middleware plan intent preservation", () => {
   it("signed-in user on /register?plan=pro redirects to billing with plan", () => {
     const response = middleware(request("/register?plan=pro", SESSION));
     const location = response.headers.get("location");
-    expect(location).toBe("https://telemetry-tracker.com/dashboard/settings/billing?plan=pro");
+    expect(location).toBe("http://localhost:3000/dashboard/settings/billing?plan=pro");
   });
 
   it("signed-in user on /register?plan=business redirects to billing with plan", () => {
     const response = middleware(request("/register?plan=business", SESSION));
     const location = response.headers.get("location");
-    expect(location).toBe("https://telemetry-tracker.com/dashboard/settings/billing?plan=business");
+    expect(location).toBe("http://localhost:3000/dashboard/settings/billing?plan=business");
   });
 
   it("signed-in user on /register without plan redirects to overview", () => {
     const response = middleware(request("/register", SESSION));
     const location = response.headers.get("location");
-    expect(location).toBe("https://telemetry-tracker.com/dashboard/overview");
+    expect(location).toBe("http://localhost:3000/dashboard/overview");
   });
 
   it("signed-in user on /register?plan=free redirects to overview (invalid plan)", () => {
     const response = middleware(request("/register?plan=free", SESSION));
     const location = response.headers.get("location");
-    expect(location).toBe("https://telemetry-tracker.com/dashboard/overview");
+    expect(location).toBe("http://localhost:3000/dashboard/overview");
   });
 
   it("signed-in user on /register?invite=... still goes through (invite wins)", () => {

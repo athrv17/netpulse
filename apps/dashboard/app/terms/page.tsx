@@ -4,10 +4,10 @@ import { TermsPageContent } from "@/app/components/marketing/terms/TermsPageCont
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "The terms that govern your use of Telemetry Tracker — accounts, acceptable use, data, billing, and liability.",
+    "The terms that govern your use of NetPulse — accounts, acceptable use, data, billing, and liability.",
   alternates: { canonical: "./" },
   openGraph: {
-    title: "Terms of Service — Telemetry Tracker",
+    title: "Terms of Service — NetPulse",
     description:
       "Plain-English terms covering accounts, acceptable use, customer data, billing, and liability.",
   },

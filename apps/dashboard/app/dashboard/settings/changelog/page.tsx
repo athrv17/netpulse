@@ -17,7 +17,7 @@ export default function ChangelogSettingsPage() {
     <>
       <SettingsPageHeader
         title="What's new"
-        description="Recent platform releases for Telemetry Tracker."
+        description="Recent platform releases for NetPulse."
       />
       <SettingsPageBody>
         {latest ? (
@@ -42,7 +42,7 @@ export default function ChangelogSettingsPage() {
           </Link>{" "}
           or on{" "}
           <Link
-            href="https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/CHANGELOG.md"
+            href="https://github.com/athrv17/netpulse/blob/main/CHANGELOG.md"
             className="text-brand hover:underline"
             target="_blank"
             rel="noopener noreferrer"

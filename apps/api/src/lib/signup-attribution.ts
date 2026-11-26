@@ -1,3 +1,6 @@
+/** Hostname of this NetPulse deployment's dashboard; referrers from it are not attribution. */
+const OWN_HOST = process.env.NETPULSE_OWN_HOST?.trim().toLowerCase() || "netpulse.local";
+
 export const ATTRIBUTION_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 export type SignupAttribution = Record<typeof ATTRIBUTION_FIELDS[number] | "referrer_host" | "signup_channel" | "first_landing_path", string | null>;
 
@@ -16,8 +19,8 @@ export function sanitizeSignupAttribution(raw: unknown): SignupAttribution {
       const url = new URL(input.referrer_host.includes("://") ? input.referrer_host : `https://${input.referrer_host}`);
       const host = url.hostname.toLowerCase();
       if (["http:", "https:"].includes(url.protocol) && host.length <= 253 &&
-          /^[a-z0-9.-]+$/.test(host) && host !== "telemetry-tracker.com" &&
-          !host.endsWith(".telemetry-tracker.com")) result.referrer_host = host;
+          /^[a-z0-9.-]+$/.test(host) && host !== OWN_HOST &&
+          !host.endsWith(`.${OWN_HOST}`)) result.referrer_host = host;
     } catch { /* malformed referrers are absent */ }
   }
   result.first_landing_path = sanitizeLandingPath(input.first_landing_path);
@@ -29,8 +32,8 @@ export function sanitizeSignupAttribution(raw: unknown): SignupAttribution {
 export function sanitizeLandingPath(raw: unknown): string | null {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return null;
   try {
-    const url = new URL(raw, "https://telemetry-tracker.com");
-    if (url.origin !== "https://telemetry-tracker.com") return null;
+    const url = new URL(raw, "http://localhost:3000");
+    if (url.origin !== "http://localhost:3000") return null;
     const query = new URLSearchParams();
     for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
       const value = url.searchParams.get(key)?.trim().replace(/[^a-zA-Z0-9 _.-]/g, "").slice(0, 100);

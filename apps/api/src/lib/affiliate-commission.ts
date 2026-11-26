@@ -709,7 +709,7 @@ async function flagUnmatchedReferredCharge(
     await prisma.organizationAuditEvent.create({
       data: {
         organization_id: org.id,
-        actor_email: "system@telemetry-tracker.com",
+        actor_email: "system@netpulse.local",
         action: AUDIT_ACTIONS.AFFILIATE_COMMISSION_NOT_FOUND,
         target: `${kind} unmatched charge=${input.chargeId ?? "none"} pi=${input.paymentIntentId ?? "none"} invoice=${input.invoiceId ?? "none"}`,
       },

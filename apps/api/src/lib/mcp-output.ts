@@ -20,7 +20,7 @@ export function mcpResult(data: unknown) {
 }
 /** Dashboard paths contain only trusted IDs, no ingested URLs or query parameters. */
 export function issueDashboardUrl(id: string) {
-  const raw = process.env.DASHBOARD_URL ?? "https://telemetry-tracker.com";
+  const raw = process.env.DASHBOARD_URL ?? "http://localhost:3000";
   const origin = new URL(raw).origin;
   return `${origin}/dashboard/errors/${encodeURIComponent(id)}`;
 }

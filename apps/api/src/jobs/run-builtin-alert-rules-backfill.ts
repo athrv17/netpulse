@@ -1,3 +1,4 @@
+import "../lib/env-compat.js";
 /**
  * One-shot backfill: create SYSTEM AlertRule rows from Project.alert_settings (#535).
  *

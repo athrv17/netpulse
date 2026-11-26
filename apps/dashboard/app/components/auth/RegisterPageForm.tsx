@@ -201,7 +201,7 @@ export function RegisterPageForm({ serverChoice }: RegisterPageFormProps) {
             className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-brand"
           />
           <span>
-            Send me product updates and release notes about Telemetry Tracker. You can unsubscribe
+            Send me product updates and release notes about NetPulse. You can unsubscribe
             anytime.
           </span>
         </label>

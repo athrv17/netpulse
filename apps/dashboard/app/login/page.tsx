@@ -5,7 +5,7 @@ import { getCookieConsentChoiceFromCookies } from "@/lib/cookie-consent-server";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to your Telemetry Tracker account to view errors, events, and sessions.",
+  description: "Sign in to your NetPulse account to view errors, events, and sessions.",
   robots: { index: false, follow: true },
 };
 

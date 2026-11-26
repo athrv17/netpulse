@@ -189,8 +189,8 @@ describe("resolveBriefAiClientConfigFromEnv", () => {
 
   it("returns a config for a valid URL and secret", () => {
     const resolved = resolveBriefAiClientConfigFromEnv({
-      TELEMETRY_AI_BRIEF_URL: "http://127.0.0.1:3100",
-      TELEMETRY_AI_BRIEF_SECRET: validSecret,
+      NETPULSE_AI_BRIEF_URL: "http://127.0.0.1:3100",
+      NETPULSE_AI_BRIEF_SECRET: validSecret,
     });
     expect(resolved.ok).toBe(true);
     if (resolved.ok) {
@@ -201,14 +201,14 @@ describe("resolveBriefAiClientConfigFromEnv", () => {
 
   it("classifies a missing URL as unconfigured", () => {
     const resolved = resolveBriefAiClientConfigFromEnv({
-      TELEMETRY_AI_BRIEF_SECRET: validSecret,
+      NETPULSE_AI_BRIEF_SECRET: validSecret,
     });
     expect(resolved).toEqual({ ok: false, code: "unconfigured" });
   });
 
   it("classifies a missing secret as misconfigured", () => {
     const resolved = resolveBriefAiClientConfigFromEnv({
-      TELEMETRY_AI_BRIEF_URL: "http://127.0.0.1:3100",
+      NETPULSE_AI_BRIEF_URL: "http://127.0.0.1:3100",
     });
     expect(resolved).toEqual({
       ok: false,
@@ -219,8 +219,8 @@ describe("resolveBriefAiClientConfigFromEnv", () => {
 
   it("classifies invalid base64 secrets as misconfigured", () => {
     const resolved = resolveBriefAiClientConfigFromEnv({
-      TELEMETRY_AI_BRIEF_URL: "http://127.0.0.1:3100",
-      TELEMETRY_AI_BRIEF_SECRET: "not-valid-base64!!!",
+      NETPULSE_AI_BRIEF_URL: "http://127.0.0.1:3100",
+      NETPULSE_AI_BRIEF_SECRET: "not-valid-base64!!!",
     });
     expect(resolved).toEqual({
       ok: false,
@@ -231,8 +231,8 @@ describe("resolveBriefAiClientConfigFromEnv", () => {
 
   it("classifies short decoded secrets as misconfigured", () => {
     const resolved = resolveBriefAiClientConfigFromEnv({
-      TELEMETRY_AI_BRIEF_URL: "http://127.0.0.1:3100",
-      TELEMETRY_AI_BRIEF_SECRET: Buffer.alloc(8).toString("base64"),
+      NETPULSE_AI_BRIEF_URL: "http://127.0.0.1:3100",
+      NETPULSE_AI_BRIEF_SECRET: Buffer.alloc(8).toString("base64"),
     });
     expect(resolved).toEqual({
       ok: false,
@@ -243,12 +243,12 @@ describe("resolveBriefAiClientConfigFromEnv", () => {
 
   it("falls back to default timing options when env values are invalid", () => {
     const resolved = resolveBriefAiClientConfigFromEnv({
-      TELEMETRY_AI_BRIEF_URL: "http://127.0.0.1:3100",
-      TELEMETRY_AI_BRIEF_SECRET: validSecret,
-      TELEMETRY_AI_BRIEF_TOTAL_BUDGET_MS: "0",
-      TELEMETRY_AI_BRIEF_ATTEMPT_TIMEOUT_MS: "NaN",
-      TELEMETRY_AI_BRIEF_MAX_RETRIES: "-5",
-      TELEMETRY_AI_BRIEF_RETRY_MIN_REMAINING_MS: "",
+      NETPULSE_AI_BRIEF_URL: "http://127.0.0.1:3100",
+      NETPULSE_AI_BRIEF_SECRET: validSecret,
+      NETPULSE_AI_BRIEF_TOTAL_BUDGET_MS: "0",
+      NETPULSE_AI_BRIEF_ATTEMPT_TIMEOUT_MS: "NaN",
+      NETPULSE_AI_BRIEF_MAX_RETRIES: "-5",
+      NETPULSE_AI_BRIEF_RETRY_MIN_REMAINING_MS: "",
     });
     expect(resolved.ok).toBe(true);
     if (resolved.ok) {

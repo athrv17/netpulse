@@ -4,10 +4,10 @@ function componentName(instance) {
     const name = opts?.name ?? opts?.__name;
     return typeof name === "string" && name ? name : undefined;
 }
-const INSTALLED = Symbol.for("telemetry-tracker.vue-error-handler");
+const INSTALLED = Symbol.for("netpulse.vue-error-handler");
 /**
  * Report Vue component errors (render, lifecycle hooks, event handlers incl. async ones,
- * watchers) to Telemetry Tracker via `app.config.errorHandler`.
+ * watchers) to NetPulse via `app.config.errorHandler`.
  *
  * Vue catches these errors itself, so they never reach `window.onerror` in production builds.
  * An existing `errorHandler` is chained (called after reporting). Without one, the error is

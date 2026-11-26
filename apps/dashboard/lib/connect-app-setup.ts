@@ -1,15 +1,10 @@
 import { HOSTED_API_URL } from "@/lib/hosted-cloud";
-import { buildNextEnvLocal, nextInstall, nextProviderSetup } from "@/lib/sdk-setup-snippets";
+import { buildNextEnvLocal, nodeInstall, nodeSetup, reactInstall, reactSetup } from "@/lib/sdk-setup-snippets";
 
 export const CONNECT_APP_FRAMEWORKS = [
-  { id: "nextjs", label: "Next.js", docsHref: "/docs/nextjs" },
-  { id: "node", label: "Node.js", docsHref: "/docs/node" },
-  { id: "react", label: "React", docsHref: "/error-tracking/react" },
-  { id: "react-native", label: "React Native", docsHref: "/docs/react-native" },
-  { id: "vue", label: "Vue", docsHref: "/docs/vue" },
-  { id: "nuxt", label: "Nuxt", docsHref: "/docs/nuxt" },
-  { id: "nestjs", label: "NestJS", docsHref: "/docs/nestjs" },
-  { id: "other", label: "Other / generic SDK", docsHref: "/docs/sdk" },
+  { id: "node", label: "Node.js agent", docsHref: "/docs#ingest" },
+  { id: "react", label: "Browser / React", docsHref: "/docs#ingest" },
+  { id: "other", label: "Other / direct HTTP", docsHref: "/docs#ingest" },
 ] as const;
 
 export type ConnectAppFrameworkId = (typeof CONNECT_APP_FRAMEWORKS)[number]["id"];
@@ -19,7 +14,7 @@ export function frameworkLabel(id: string | null | undefined): string {
 }
 
 export function frameworkDocsHref(id: string | null | undefined): string {
-  return CONNECT_APP_FRAMEWORKS.find((f) => f.id === id)?.docsHref ?? "/docs/sdk";
+  return CONNECT_APP_FRAMEWORKS.find((f) => f.id === id)?.docsHref ?? "/docs#ingest";
 }
 
 export type ConnectAppSnippets = {
@@ -27,7 +22,7 @@ export type ConnectAppSnippets = {
   env: string;
   init: string;
   verify: string;
-  /** Longer reference (layout + provider). Collapsed by default in the UI. */
+  /** Longer reference. Collapsed by default in the UI. */
   fullExample: string | null;
 };
 
@@ -39,140 +34,55 @@ export function connectAppSnippets(
   const app = opts.appName || "my-app";
   const key = opts.apiKey?.trim() || "tt_live_<publicId>_<secret>";
   const ingest = HOSTED_API_URL;
+  const env = buildNextEnvLocal(key, app);
 
-  if (framework === "nextjs") {
-    const env = opts.apiKey
-      ? buildNextEnvLocal(key, app)
-      : `# .env.local
-NEXT_PUBLIC_TELEMETRY_INGEST_URL=${ingest}
-NEXT_PUBLIC_TELEMETRY_API_KEY=${key}
-NEXT_PUBLIC_TELEMETRY_APP=${app}`;
+  if (framework === "node") {
     return {
-      install: nextInstall,
+      install: nodeInstall,
       env,
-      init: `// app/layout.tsx (or providers.tsx)
-import { TelemetryProvider } from "@telemetry-tracker/next";
-
-<TelemetryProvider
-  config={{
-    ingestUrl: process.env.NEXT_PUBLIC_TELEMETRY_INGEST_URL!,
-    app: process.env.NEXT_PUBLIC_TELEMETRY_APP!,
-    apiKey: process.env.NEXT_PUBLIC_TELEMETRY_API_KEY,
-  }}
->
-  {children}
-</TelemetryProvider>`,
-      verify: `import { trackEvent } from "@telemetry-tracker/next";
-
-trackEvent("app_connected");`,
-      fullExample: nextProviderSetup,
-    };
-  }
-
-  if (framework === "node" || framework === "nestjs") {
-    const pkg =
-      framework === "nestjs"
-        ? `pnpm add @telemetry-tracker/node\n# Also register TelemetryInterceptor — see /docs/nestjs`
-        : `pnpm add @telemetry-tracker/node`;
-    return {
-      install: pkg,
-      env: `# .env
-TELEMETRY_INGEST_URL=${ingest}
-TELEMETRY_API_KEY=${key}
-TELEMETRY_APP=${app}`,
-      init: `import { init } from "@telemetry-tracker/node";
+      init: `import { init } from "@netpulse/node";
 
 init({
-  ingestUrl: process.env.TELEMETRY_INGEST_URL ?? "${ingest}",
-  app: process.env.TELEMETRY_APP ?? "${app}",
-  apiKey: process.env.TELEMETRY_API_KEY ?? "${key}",
+  ingestUrl: process.env.NETPULSE_INGEST_URL ?? "${ingest}",
+  app: process.env.NETPULSE_APP ?? "${app}",
+  apiKey: process.env.NETPULSE_API_KEY ?? "${key}",
 });`,
-      verify: `import { trackEvent } from "@telemetry-tracker/node";
+      verify: `import { trackEvent } from "@netpulse/node";
 
 trackEvent("app_connected");`,
-      fullExample: null,
-    };
-  }
-
-  if (framework === "react-native") {
-    return {
-      install: `pnpm add @telemetry-tracker/react-native`,
-      env: `# Keep secrets out of the JS bundle when possible (e.g. EAS secrets).
-TELEMETRY_INGEST_URL=${ingest}
-TELEMETRY_API_KEY=${key}
-TELEMETRY_APP=${app}`,
-      init: `import { init } from "@telemetry-tracker/react-native";
-
-init({
-  ingestUrl: "${ingest}",
-  app: "${app}",
-  apiKey: "${key}",
-});`,
-      verify: `import { trackEvent } from "@telemetry-tracker/react-native";
-
-trackEvent("app_connected");`,
-      fullExample: null,
-    };
-  }
-
-  if (framework === "vue" || framework === "nuxt") {
-    return {
-      install: `pnpm add @telemetry-tracker/core`,
-      env: `# .env
-VITE_TELEMETRY_INGEST_URL=${ingest}
-VITE_TELEMETRY_API_KEY=${key}
-VITE_TELEMETRY_APP=${app}`,
-      init: `import { init, installVueErrorHandler } from "@telemetry-tracker/core";
-
-const telemetry = init({
-  ingestUrl: "${ingest}",
-  app: "${app}",
-  apiKey: "${key}",
-});
-installVueErrorHandler(vueApp, telemetry);`,
-      verify: `telemetry.trackEvent("app_connected");`,
-      fullExample: null,
+      fullExample: nodeSetup,
     };
   }
 
   if (framework === "react") {
     return {
-      install: `pnpm add @telemetry-tracker/core`,
+      install: reactInstall,
       env: `# .env
-VITE_TELEMETRY_INGEST_URL=${ingest}
-VITE_TELEMETRY_API_KEY=${key}
-VITE_TELEMETRY_APP=${app}`,
-      init: `import { init } from "@telemetry-tracker/core";
+VITE_NETPULSE_INGEST_URL=${ingest}
+VITE_NETPULSE_API_KEY=${key}
+VITE_NETPULSE_APP=${app}`,
+      init: `import { init } from "@netpulse/core";
 
 init({
   ingestUrl: "${ingest}",
   app: "${app}",
   apiKey: "${key}",
 });`,
-      verify: `import { trackEvent } from "@telemetry-tracker/core";
+      verify: `import { trackEvent } from "@netpulse/core";
 
 trackEvent("app_connected");`,
-      fullExample: null,
+      fullExample: reactSetup,
     };
   }
 
   return {
-    install: `pnpm add @telemetry-tracker/core
-# or @telemetry-tracker/node / @telemetry-tracker/next`,
-    env: `# Environment
-TELEMETRY_INGEST_URL=${ingest}
-TELEMETRY_API_KEY=${key}
-TELEMETRY_APP=${app}`,
-    init: `import { init } from "@telemetry-tracker/core";
-
-init({
-  ingestUrl: "${ingest}",
-  app: "${app}",
-  apiKey: "${key}",
-});`,
-    verify: `import { trackEvent } from "@telemetry-tracker/core";
-
-trackEvent("app_connected");`,
+    install: `# No SDK required — POST JSON to the ingest API with your project key.`,
+    env,
+    init: `curl -X POST ${ingest}/ingest/event \\
+  -H "Authorization: Bearer ${key}" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "app": "${app}", "name": "app_connected" }'`,
+    verify: `# A 2xx response means the project received the event.`,
     fullExample: null,
   };
 }

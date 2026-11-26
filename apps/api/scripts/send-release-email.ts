@@ -56,8 +56,8 @@ Examples:
   pnpm exec tsx scripts/send-release-email.ts --version=1.15.4 --previous-version=1.14.4 --line-close
   pnpm exec tsx scripts/send-release-email.ts --test-to=you@example.com --version=1.15.4 --line-close
 
-Requires: DATABASE_URL, RESEND_API_KEY, TELEMETRY_EMAIL_FROM
-Optional: TELEMETRY_DASHBOARD_ORIGIN (default https://telemetry-tracker.com)
+Requires: DATABASE_URL, RESEND_API_KEY, NETPULSE_EMAIL_FROM
+Optional: NETPULSE_DASHBOARD_ORIGIN (default http://localhost:3000)
 
 See docs/MARKETING-EMAIL.md for maintainer workflow.`;
 
@@ -145,12 +145,12 @@ async function main() {
   }
 
   if (!isTransactionalEmailConfigured()) {
-    console.error("RESEND_API_KEY and TELEMETRY_EMAIL_FROM must be set.");
+    console.error("RESEND_API_KEY and NETPULSE_EMAIL_FROM must be set.");
     process.exit(1);
   }
 
   const dashboardOrigin =
-    process.env.TELEMETRY_DASHBOARD_ORIGIN?.trim() || "https://telemetry-tracker.com";
+    process.env.NETPULSE_DASHBOARD_ORIGIN?.trim() || "http://localhost:3000";
 
   const bodyHtml = buildReleaseEmailBodyHtml({
     version: displayVersion,
@@ -160,8 +160,8 @@ async function main() {
 
   const subject =
     displayVersion === "Unreleased"
-      ? "Telemetry Tracker — what's new"
-      : `Telemetry Tracker ${displayVersion} is out`;
+      ? "NetPulse — what's new"
+      : `NetPulse ${displayVersion} is out`;
 
   if (TEST_TO_ARG) {
     const testSubject = `[TEST] ${subject}`;
@@ -287,8 +287,8 @@ async function main() {
       console.warn(`Failed to send to ${sub.email}:`, result.error ?? result.status);
       if (isResendDomainVerificationError(result.error)) {
         console.error(
-          "Resend rejected the sender domain. Set TELEMETRY_EMAIL_FROM to an address on a verified domain " +
-            "(hosted cloud: Telemetry Tracker <info@telemetry-tracker.com>). See docs/BILLING.md#production-setup-hosted-cloud."
+          "Resend rejected the sender domain. Set NETPULSE_EMAIL_FROM to an address on a verified domain " +
+            "(hosted cloud: NetPulse <info@netpulse.local>). See docs/BILLING.md#production-setup-hosted-cloud."
         );
         process.exit(1);
       }

@@ -14,10 +14,10 @@ describe("isIngestPiiScrubEnabled", () => {
   });
 
   it("can be disabled via env", () => {
-    expect(isIngestPiiScrubEnabled({ TELEMETRY_INGEST_PII_SCRUB: "false" })).toBe(
+    expect(isIngestPiiScrubEnabled({ NETPULSE_INGEST_PII_SCRUB: "false" })).toBe(
       false
     );
-    expect(isIngestPiiScrubEnabled({ TELEMETRY_INGEST_PII_SCRUB: "off" })).toBe(
+    expect(isIngestPiiScrubEnabled({ NETPULSE_INGEST_PII_SCRUB: "off" })).toBe(
       false
     );
   });
@@ -27,19 +27,19 @@ describe("resolveIngestPiiScrubOptions", () => {
   it("parses depth and node limits", () => {
     expect(
       resolveIngestPiiScrubOptions({
-        TELEMETRY_INGEST_PII_SCRUB_MAX_DEPTH: "4",
-        TELEMETRY_INGEST_PII_SCRUB_MAX_NODES: "50",
+        NETPULSE_INGEST_PII_SCRUB_MAX_DEPTH: "4",
+        NETPULSE_INGEST_PII_SCRUB_MAX_NODES: "50",
       })
     ).toEqual({ maxDepth: 4, maxNodes: 50 });
   });
 });
 
 describe("scrubIngestErrorFields", () => {
-  const prev = process.env.TELEMETRY_INGEST_PII_SCRUB;
+  const prev = process.env.NETPULSE_INGEST_PII_SCRUB;
 
   afterEach(() => {
-    if (prev === undefined) delete process.env.TELEMETRY_INGEST_PII_SCRUB;
-    else process.env.TELEMETRY_INGEST_PII_SCRUB = prev;
+    if (prev === undefined) delete process.env.NETPULSE_INGEST_PII_SCRUB;
+    else process.env.NETPULSE_INGEST_PII_SCRUB = prev;
   });
 
   it("scrubs message, stack, and context before storage", () => {
@@ -86,7 +86,7 @@ describe("scrubIngestErrorFields", () => {
       context: { email: "a@b.co" },
     };
     expect(
-      scrubIngestErrorFields(body, { TELEMETRY_INGEST_PII_SCRUB: "false" })
+      scrubIngestErrorFields(body, { NETPULSE_INGEST_PII_SCRUB: "false" })
     ).toEqual(body);
   });
 
@@ -157,7 +157,7 @@ describe("scrubIngestErrorFields", () => {
     }
     const scrubbed = scrubIngestErrorFields(
       { message: "Error", context: nested },
-      { TELEMETRY_INGEST_PII_SCRUB: "false" }
+      { NETPULSE_INGEST_PII_SCRUB: "false" }
     );
     expect(scrubbed.context).toBeTruthy();
     const extractValue = (obj: unknown, depth: number): string | null => {
@@ -268,7 +268,7 @@ describe("scrubIngestEventFields", () => {
     }
     const scrubbed = scrubIngestEventFields(
       { properties: nested },
-      { TELEMETRY_INGEST_PII_SCRUB: "false" }
+      { NETPULSE_INGEST_PII_SCRUB: "false" }
     );
     expect(scrubbed.properties).toBeTruthy();
     const extractValue = (obj: unknown, depth: number): string | null => {
@@ -301,7 +301,7 @@ describe("scrubIngestSessionUserEmail", () => {
   it("respects the global ingest kill-switch", () => {
     expect(
       scrubIngestSessionUserEmail("a@b.co", true, {
-        TELEMETRY_INGEST_PII_SCRUB: "false",
+        NETPULSE_INGEST_PII_SCRUB: "false",
       })
     ).toBe("a@b.co");
   });
@@ -415,7 +415,7 @@ describe("truncateString UTF-8 boundary handling", () => {
     const start = performance.now();
     const scrubbed = scrubIngestErrorFields(
       { message: emojiPayload, stack: "Error\n  at frame" },
-      { TELEMETRY_INGEST_PII_SCRUB: "false" }
+      { NETPULSE_INGEST_PII_SCRUB: "false" }
     );
     const elapsed = performance.now() - start;
 
@@ -449,7 +449,7 @@ describe("truncateString UTF-8 boundary handling", () => {
     const start = performance.now();
     const scrubbed = scrubIngestEventFields(
       { properties: { message: emojiPayload, note: "test" } },
-      { TELEMETRY_INGEST_PII_SCRUB: "false" }
+      { NETPULSE_INGEST_PII_SCRUB: "false" }
     );
     const elapsed = performance.now() - start;
 

@@ -19,9 +19,9 @@ describe("MCP security primitives", () => {
   });
   it.each(["tt_live_abc_secret", "123e4567-e89b-12d3-a456-426614174000", "", "tt_read_bad_secret"])("rejects other credential families: %s", (token) => expect(verifyReadTokenHash(token, "a".repeat(64))).toBe(false));
   it("is disabled by default and requires literal operator opt-in", () => {
-    vi.stubEnv("TELEMETRY_MCP_ENABLED", undefined); expect(mcpEnabled()).toBe(false);
-    vi.stubEnv("TELEMETRY_MCP_ENABLED", "1"); expect(mcpEnabled()).toBe(false);
-    vi.stubEnv("TELEMETRY_MCP_ENABLED", "true"); expect(mcpEnabled()).toBe(true);
+    vi.stubEnv("NETPULSE_MCP_ENABLED", undefined); expect(mcpEnabled()).toBe(false);
+    vi.stubEnv("NETPULSE_MCP_ENABLED", "1"); expect(mcpEnabled()).toBe(false);
+    vi.stubEnv("NETPULSE_MCP_ENABLED", "true"); expect(mcpEnabled()).toBe(true);
   });
   it("has conservative free and higher paid limits", () => {
     expect(mcpRateLimits("FREE")).toEqual({ token: 30, org: 120 });
@@ -45,7 +45,7 @@ describe("MCP security primitives", () => {
     expect(JSON.stringify(safeSanitizeSentryEvent(event))).not.toContain("tt_read_");
   });
   it("rejects read credentials outside MCP even with legacy unauthenticated reads", async () => {
-    vi.stubEnv("TELEMETRY_ALLOW_UNAUTHENTICATED_READS", "true");
+    vi.stubEnv("NETPULSE_ALLOW_UNAUTHENTICATED_READS", "true");
     const app = await createApp();
     try {
       for (const url of ["/api/errors", "/health", "/api/project/agent-tokens"]) {

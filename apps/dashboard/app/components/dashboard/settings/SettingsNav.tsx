@@ -20,7 +20,6 @@ const GROUPS: Group[] = [
       { href: "/dashboard/settings/security", label: "Security" },
       { href: "/dashboard/settings/keys", label: "API keys" },
       { href: "/dashboard/settings/agent-access", label: "Agent access" },
-      { href: "/dashboard/settings/source-maps", label: "Source maps" },
     ],
   },
   {
@@ -28,7 +27,6 @@ const GROUPS: Group[] = [
     items: [
       { href: "/dashboard/settings/organization", label: "General" },
       { href: "/dashboard/settings/team", label: "Team members" },
-      { href: "/dashboard/settings/billing", label: "Billing & usage" },
       { href: "/dashboard/settings/audit", label: "Audit log" },
       { href: "/dashboard/settings/integrations", label: "Integrations" },
       { href: "/dashboard/settings/labs", label: "Labs" },
@@ -44,14 +42,9 @@ const GROUPS: Group[] = [
   },
 ];
 
-/** Only rendered when the server confirmed the user is on AFFILIATE_ADMIN_EMAILS. */
-export const FOUNDER_GROUP: Group = {
-  label: "Founder",
-  items: [{ href: "/dashboard/settings/affiliates", label: "Affiliates" }],
-};
-
-export function settingsNavGroups(showFounderAdmin: boolean): Group[] {
-  return showFounderAdmin ? [...GROUPS, FOUNDER_GROUP] : GROUPS;
+/** Affiliate admin pages are hidden in NetPulse; the flag is kept for call-site compatibility. */
+export function settingsNavGroups(_showFounderAdmin: boolean): Group[] {
+  return GROUPS;
 }
 
 function SettingsNavLink({
@@ -110,10 +103,7 @@ export function SettingsNav({ showFounderAdmin = false }: { showFounderAdmin?: b
                 <li key={i.href}>
                   <SettingsNavLink
                     href={i.href}
-                    active={
-                      pathname === i.href ||
-                      (i.href === FOUNDER_GROUP.items[0]?.href && pathname.startsWith(`${i.href}/`))
-                    }
+                    active={pathname === i.href}
                     label={i.label}
                     badge={i.badge}
                     comingSoon={i.comingSoon}

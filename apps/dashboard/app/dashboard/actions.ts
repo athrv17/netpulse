@@ -7,7 +7,7 @@ import { API_BASE_URL } from "@/lib/api-url";
 import { dashboardApiFetch, type DashboardApiFetchOptions } from "@/lib/dashboard-api";
 import { parseDashboardApiResourceId } from "@/lib/dashboard-api-url";
 import { getDashboardWorkspaceForRequest } from "@/lib/dashboard-workspace-request";
-import { TELEMETRY_ORG_COOKIE } from "@/lib/dashboard-org";
+import { NETPULSE_ORG_COOKIE } from "@/lib/dashboard-org";
 import {
   parseNotificationPreferences,
   type NotificationPreferences,
@@ -39,7 +39,7 @@ import {
 } from "@/lib/audit-log";
 import {
   DEFAULT_PROJECT_ID,
-  TELEMETRY_PROJECT_COOKIE,
+  NETPULSE_PROJECT_COOKIE,
   getDashboardProjectId,
   getDashboardSessionId,
   isValidDashboardProjectId,
@@ -65,7 +65,7 @@ export async function setDashboardProjectId(projectId: string): Promise<
     return { ok: false, error: "Invalid project id" };
   }
   const c = await cookies();
-  c.set(TELEMETRY_PROJECT_COOKIE, trimmed.toLowerCase(), {
+  c.set(NETPULSE_PROJECT_COOKIE, trimmed.toLowerCase(), {
     path: "/",
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 400,
@@ -79,7 +79,7 @@ export async function setDashboardProjectId(projectId: string): Promise<
 /** Clear cookie → API falls back to default project. */
 export async function resetDashboardProjectId(): Promise<void> {
   const c = await cookies();
-  c.set(TELEMETRY_PROJECT_COOKIE, DEFAULT_PROJECT_ID, {
+  c.set(NETPULSE_PROJECT_COOKIE, DEFAULT_PROJECT_ID, {
     path: "/",
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 400,
@@ -187,9 +187,9 @@ function applyProjectCookieForOrganizationSwitch(
   const nextNorm = nextProject.trim().toLowerCase();
   if (nextNorm === currentNorm) return;
   if (isValidDashboardProjectId(nextProject)) {
-    c.set(TELEMETRY_PROJECT_COOKIE, nextNorm, cookieOpts);
+    c.set(NETPULSE_PROJECT_COOKIE, nextNorm, cookieOpts);
   } else {
-    c.set(TELEMETRY_PROJECT_COOKIE, "", { ...cookieOpts, maxAge: 0 });
+    c.set(NETPULSE_PROJECT_COOKIE, "", { ...cookieOpts, maxAge: 0 });
   }
 }
 
@@ -264,7 +264,7 @@ export async function setDashboardOrganizationId(
     verifyData
   );
   const c = await cookies();
-  c.set(TELEMETRY_ORG_COOKIE, trimmed, cookieOpts);
+  c.set(NETPULSE_ORG_COOKIE, trimmed, cookieOpts);
   applyProjectCookieForOrganizationSwitch(c, projectId, nextProject);
   revalidatePath("/dashboard", "layout");
   return { ok: true };
@@ -328,7 +328,7 @@ export async function createOrganizationAction(
   if (data.id) {
     const orgId = data.id.toLowerCase();
     const c = await cookies();
-    c.set(TELEMETRY_ORG_COOKIE, orgId, cookieOpts);
+    c.set(NETPULSE_ORG_COOKIE, orgId, cookieOpts);
     const sessionId = await getDashboardSessionId();
     const projectId = await getDashboardProjectId();
     if (sessionId) {
@@ -366,7 +366,7 @@ export async function createProjectAction(formData: FormData): Promise<void> {
   const data = (await res.json()) as { id?: string };
   if (data.id) {
     const c = await cookies();
-    c.set(TELEMETRY_PROJECT_COOKIE, data.id.toLowerCase(), cookieOpts);
+    c.set(NETPULSE_PROJECT_COOKIE, data.id.toLowerCase(), cookieOpts);
   }
   revalidatePath("/dashboard", "layout");
   revalidatePath("/dashboard/settings/organization");
@@ -671,7 +671,7 @@ export async function archiveOrganizationAction(
   });
   if (res.status === 204) {
     const c = await cookies();
-    c.delete(TELEMETRY_ORG_COOKIE);
+    c.delete(NETPULSE_ORG_COOKIE);
     await resetDashboardProjectId();
     revalidatePath("/dashboard", "layout");
     revalidatePath("/dashboard/settings/organization");

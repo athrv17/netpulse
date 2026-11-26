@@ -7,7 +7,7 @@ import {
   resolveChangelogLink,
 } from "./release-email-template.js";
 
-const ORIGIN = "https://telemetry-tracker.com";
+const ORIGIN = "http://localhost:3000";
 
 describe("resolveChangelogLink", () => {
   it("keeps absolute URLs unchanged", () => {
@@ -18,22 +18,22 @@ describe("resolveChangelogLink", () => {
 
   it("maps repo markdown docs to GitHub blob URLs", () => {
     expect(resolveChangelogLink("docs/RELEASE.md", ORIGIN)).toBe(
-      "https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/docs/RELEASE.md"
+      "https://github.com/athrv17/netpulse/blob/main/docs/RELEASE.md"
     );
     expect(resolveChangelogLink("docs/sdk-vite.md", ORIGIN)).toBe(
-      "https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/docs/sdk-vite.md"
+      "https://github.com/athrv17/netpulse/blob/main/docs/sdk-vite.md"
     );
   });
 
   it("preserves hash fragments on relative docs links", () => {
     expect(resolveChangelogLink("docs/RELEASE.md#v100-2026-06-26", ORIGIN)).toBe(
-      "https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/docs/RELEASE.md#v100-2026-06-26"
+      "https://github.com/athrv17/netpulse/blob/main/docs/RELEASE.md#v100-2026-06-26"
     );
   });
 
   it("resolves site-root paths against dashboard origin", () => {
     expect(resolveChangelogLink("/docs/releases", ORIGIN)).toBe(
-      "https://telemetry-tracker.com/docs/releases"
+      "http://localhost:3000/docs/releases"
     );
   });
 
@@ -69,7 +69,7 @@ describe("parseInlineMarkdown", () => {
   it("resolves relative markdown links", () => {
     const html = parseInlineMarkdown("See [RELEASE.md](docs/RELEASE.md)", ORIGIN);
     expect(html).toContain(
-      'href="https://github.com/Telemetry-Tracker/telemetry-tracker/blob/main/docs/RELEASE.md"'
+      'href="https://github.com/athrv17/netpulse/blob/main/docs/RELEASE.md"'
     );
   });
 
@@ -99,7 +99,7 @@ describe("buildReleaseEmailBodyHtml", () => {
     const html = buildReleaseEmailBodyHtml({
       version: "1.9.0",
       sectionMarkdown: "### Added\n\n- **Lists** — sort client-side",
-      dashboardOrigin: "https://telemetry-tracker.com",
+      dashboardOrigin: "http://localhost:3000",
     });
     expect(html).toContain("Telemetry");
     expect(html).toContain("Tracker");
@@ -125,9 +125,9 @@ describe("appendReleaseEmailFooter", () => {
       buildReleaseEmailBodyHtml({
         version: "1.9.0",
         sectionMarkdown: "### Added\n\n- Item",
-        dashboardOrigin: "https://telemetry-tracker.com",
+        dashboardOrigin: "http://localhost:3000",
       }),
-      "https://telemetry-tracker.com/unsubscribe?token=abc"
+      "http://localhost:3000/unsubscribe?token=abc"
     );
     expect(html).toContain("Unsubscribe");
     expect(html).toContain("token=abc");

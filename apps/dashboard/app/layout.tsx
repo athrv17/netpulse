@@ -5,9 +5,6 @@ import { GeistMono } from "geist/font/mono";
 import { CookieConsent } from "@/app/components/marketing/cookie-consent";
 import { MarketingJsonLd } from "@/app/components/marketing/MarketingJsonLd";
 import { GoogleAnalytics } from "@/app/components/analytics/GoogleAnalytics";
-import { ProductTelemetry } from "@/app/components/analytics/ProductTelemetry";
-import { SignupAttributionCapture } from "@/app/components/marketing/signup-attribution-capture";
-import { ReferralCapture } from "@/app/components/marketing/referral-capture";
 import { ThemeColorMeta } from "@/app/components/ThemeColorMeta";
 import { ThemeProvider } from "@/app/components/ThemeProvider";
 import { NavigationProgress } from "@/app/components/ui/NavigationProgress";
@@ -27,9 +24,9 @@ export const viewport: Viewport = {
   ],
 };
 
-const defaultTitle = "Free Error Tracking for Side Projects | Telemetry Tracker";
+const defaultTitle = "NetPulse — self-hosted network device monitoring";
 const defaultDescription =
-  "Free error tracking for side projects. No credit card. Install a Next.js, React, Node.js, or React Native SDK and see your first error in minutes. Open source and self-hostable.";
+  "Poll switches, access points, and servers over SNMP, alert on reachability and latency, and watch it all on a live dashboard. Open source and self-hostable.";
 
 const metadataBase = metadataBaseOrFallback();
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
@@ -38,19 +35,16 @@ export const metadata: Metadata = {
   metadataBase,
   title: {
     default: defaultTitle,
-    template: "%s · Telemetry Tracker",
+    template: "%s · NetPulse",
   },
   description: defaultDescription,
-  applicationName: "Telemetry Tracker",
+  applicationName: "NetPulse",
   keywords: [
-    "free error tracking",
-    "open source error tracking",
-    "Sentry alternative",
-    "self-hosted error tracking",
-    "Next.js error tracking",
-    "React error tracking",
-    "Node.js error tracking",
-    "React Native error tracking",
+    "network monitoring",
+    "SNMP monitoring",
+    "self-hosted monitoring",
+    "device uptime",
+    "open source network monitoring",
   ],
   robots: { index: true, follow: true },
   manifest: "/site.webmanifest",
@@ -67,7 +61,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "Telemetry Tracker",
+    siteName: "NetPulse",
     description: defaultDescription,
     images: [socialPreviewImage],
   },
@@ -99,12 +93,7 @@ export default function RootLayout({
             <NavigationProgress />
           </Suspense>
           {children}
-          <ProductTelemetry />
           <GoogleAnalytics measurementId={measurementId} />
-          <Suspense fallback={null}>
-            <ReferralCapture />
-            <SignupAttributionCapture />
-          </Suspense>
           <CookieConsent />
         </ThemeProvider>
       </body>

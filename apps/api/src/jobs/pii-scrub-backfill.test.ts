@@ -80,10 +80,10 @@ describe("runPiiScrubBackfill", () => {
   });
 
   it("refuses to run when ingest scrubbing is disabled", async () => {
-    vi.stubEnv("TELEMETRY_INGEST_PII_SCRUB", "false");
+    vi.stubEnv("NETPULSE_INGEST_PII_SCRUB", "false");
     await expect(
       runPiiScrubBackfill({} as never, { projectId: "p1" })
-    ).rejects.toThrow(/TELEMETRY_INGEST_PII_SCRUB/);
+    ).rejects.toThrow(/NETPULSE_INGEST_PII_SCRUB/);
   });
 
   it("fails when --project-id matches no eligible project", async () => {

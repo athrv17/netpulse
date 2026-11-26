@@ -1,4 +1,4 @@
-# Contributing to Telemetry Tracker
+# Contributing to NetPulse
 
 Thanks for taking the time to contribute! Every contribution—whether it's code, documentation, bug reports, or feedback—is appreciated.
 
@@ -19,7 +19,7 @@ Some great first contributions include:
 - Improving developer experience
 - Reviewing documentation
 
-Browse [**good first issues**](https://github.com/Telemetry-Tracker/telemetry-tracker/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [help wanted](https://github.com/Telemetry-Tracker/telemetry-tracker/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) on GitHub. Retention and ingest edge cases in [PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md) are also good entry points.
+Browse [**good first issues**](https://github.com/athrv17/netpulse/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [help wanted](https://github.com/athrv17/netpulse/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) on GitHub. Retention and ingest edge cases in [PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md) are also good entry points.
 
 Comment on an issue before opening a PR if you want to confirm scope.
 
@@ -88,38 +88,16 @@ packages/
   telemetry-vite-plugin/
 ```
 
-SDKs are published as `@telemetry-tracker/*` on npm:
+SDK packages live in the workspace and are consumed via `workspace:*`; they are not published to npm yet.
 
-| Package | npm name |
-|---------|----------|
-| `packages/telemetry-core` | `@telemetry-tracker/core` |
-| `packages/telemetry-next` | `@telemetry-tracker/next` |
-| `packages/telemetry-node` | `@telemetry-tracker/node` |
-| `packages/telemetry-react-native` | `@telemetry-tracker/react-native` |
-| `packages/telemetry-vite-plugin` | `@telemetry-tracker/vite-plugin` |
+| Package | Name |
+|---------|------|
+| `packages/telemetry-core` | `@netpulse/core` |
+| `packages/telemetry-node` | `@netpulse/node` |
 
-Publish (maintainers): from a **clean checkout of `origin/main`** with per-package release tags pushed (so `gitHead` on npm matches the commit):
+Rebuild them with `pnpm -r run build` after changing SDK source; CI commits the `dist/` output.
 
-```bash
-git fetch origin main --tags
-git checkout main && git pull origin main
-# tags on this commit, e.g. sdk-core-v1.5.0 sdk-node-v1.4.0 sdk-vite-plugin-v1.1.0
-pnpm publish:packages -- --only=core,node,vite-plugin --otp=123456
-# local dry run (only this combo may skip clean/tag checks):
-pnpm publish:dry -- --only=core,node,vite-plugin --allow-dirty
-```
-
-The publish script:
-
-- refuses a dirty tree, an untagged HEAD, HEAD ≠ `origin/main`, or tags not pushed to origin
-- requires a tag matching each package version (`sdk-<alias>-v<version>` or `<name>@<version>`)
-- stamps `gitHead`, rewrites `workspace:*` → `^<core version>` for the tarball only
-- sets `TELEMETRY_SDK_RELEASE_PUBLISH=1` (package `prepublishOnly` blocks direct folder publishes)
-- **aborts** if core publish fails so node is not published against a missing core
-
-`--allow-dirty` alone is rejected for real publishes. After the first publish under the new scope, deprecate the legacy `@tacko/telemetry-*` packages with a message pointing to `@telemetry-tracker/*`.
-
-Design and entitlement rules are summarized in [docs/ENTITLEMENTS.md](docs/ENTITLEMENTS.md); architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); deployment in [DEPLOYMENT.md](DEPLOYMENT.md) and [docs/RAILWAY.md](docs/RAILWAY.md); RBAC in [docs/RBAC.md](docs/RBAC.md).
+Design and entitlement rules are summarized in [docs/ENTITLEMENTS.md](docs/ENTITLEMENTS.md); architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); deployment in [DEPLOYMENT.md](DEPLOYMENT.md); RBAC in [docs/RBAC.md](docs/RBAC.md).
 
 ## Database migrations
 
@@ -226,4 +204,4 @@ Do **not** open public issues for undisclosed vulnerabilities. See [SECURITY.md]
 
 ## License & trademark
 
-Contributions are licensed under the project’s [MIT License](LICENSE). Using the **Telemetry Tracker** name or branding for a public hosted offering is governed separately — see [TRADEMARK.md](TRADEMARK.md).
+Contributions are licensed under the project’s [MIT License](LICENSE). Using the **NetPulse** name or branding for a public hosted offering is governed separately — see [TRADEMARK.md](TRADEMARK.md).

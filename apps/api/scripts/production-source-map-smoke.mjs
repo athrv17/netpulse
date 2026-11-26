@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 import { PrismaClient } from "@prisma/client";
 
 const phase = process.argv[2];
-const apiBase = (process.env.API_BASE_URL || "https://api.telemetry-tracker.com").replace(/\/$/, "");
+const apiBase = (process.env.API_BASE_URL || "http://localhost:3001").replace(/\/$/, "");
 const prisma = new PrismaClient();
 
 function hashSecret(publicId, secret) {

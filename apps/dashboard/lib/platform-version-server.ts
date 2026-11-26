@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "@/lib/api-url";
 
-/** Platform semver from public API `/health` (TELEMETRY_API_VERSION or build-time tag). */
+/** Platform semver from public API `/health` (NETPULSE_API_VERSION or build-time tag). */
 export async function fetchPlatformVersion(): Promise<string | null> {
   try {
     const res = await fetch(`${API_BASE_URL}/health`, { cache: "no-store" });

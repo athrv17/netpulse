@@ -6,7 +6,7 @@ export type VueAppLike = {
 };
 /**
  * Report Vue component errors (render, lifecycle hooks, event handlers incl. async ones,
- * watchers) to Telemetry Tracker via `app.config.errorHandler`.
+ * watchers) to NetPulse via `app.config.errorHandler`.
  *
  * Vue catches these errors itself, so they never reach `window.onerror` in production builds.
  * An existing `errorHandler` is chained (called after reporting). Without one, the error is

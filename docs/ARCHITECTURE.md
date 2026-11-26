@@ -1,6 +1,6 @@
 # Architecture overview
 
-High-level map of **Telemetry Tracker** for contributors. For RBAC details see [RBAC.md](./RBAC.md); for orgs, keys, and plan limits see [ENTITLEMENTS.md](./ENTITLEMENTS.md).
+High-level map of **NetPulse** for contributors. For RBAC details see [RBAC.md](./RBAC.md); for orgs, keys, and plan limits see [ENTITLEMENTS.md](./ENTITLEMENTS.md).
 
 ---
 
@@ -9,7 +9,7 @@ High-level map of **Telemetry Tracker** for contributors. For RBAC details see [
 ```
 ┌─────────────────┐     ingest (API key)      ┌──────────────┐
 │  Client apps    │ ─────────────────────────▶│              │
-│  @telemetry-tracker/*                         │   Fastify    │
+│  @netpulse/*                         │   Fastify    │
 └─────────────────┘                           │   API        │
                                               │  apps/api    │
 ┌─────────────────┐     read (session)        │              │
@@ -41,7 +41,7 @@ High-level map of **Telemetry Tracker** for contributors. For RBAC details see [
 | `packages/telemetry-node` | Node global handlers, optional middleware |
 | `packages/telemetry-react-native` | RN global error handler, screen tracking |
 
-Published on npm as `@telemetry-tracker/*`. Workspace tooling: **pnpm**, root `eslint.config.mjs`, shared TypeScript.
+Published on npm as `@netpulse/*`. Workspace tooling: **pnpm**, root `eslint.config.mjs`, shared TypeScript.
 
 ---
 
@@ -73,7 +73,7 @@ Organization (billing owner, plan tier)
 | Attach `projectId` on request | `apps/api/src/middleware/ingest-auth.ts` |
 | Enforce plan limits + usage meter | `apps/api/src/lib/plan-enforcement.ts`, `usage-meter.ts` |
 
-Production must **not** use `INGEST_ALLOW_UNAUTHENTICATED`. Dev-only fallback: env `TELEMETRY_PROJECT_ID`.
+Production must **not** use `INGEST_ALLOW_UNAUTHENTICATED`. Dev-only fallback: env `NETPULSE_PROJECT_ID`.
 
 Optional **per-app keys**: if `ApiKey.allowed_app` is set, JSON `app` must match.
 
@@ -86,7 +86,7 @@ Optional **per-app keys**: if `ApiKey.allowed_app` is set, JSON `app` must match
 | Resolve project + org membership | `apps/api/src/lib/read-project-request.ts` |
 | Enforce RBAC on mutations | route handlers + `session-context` |
 
-In **production**, `GET /api/*` telemetry reads require a session. Legacy unauthenticated reads exist for local tooling only (`TELEMETRY_ALLOW_UNAUTHENTICATED_READS`).
+In **production**, `GET /api/*` telemetry reads require a session. Legacy unauthenticated reads exist for local tooling only (`NETPULSE_ALLOW_UNAUTHENTICATED_READS`).
 
 ---
 
@@ -145,7 +145,7 @@ Core telemetry tables: `Event`, `Session`, `ErrorGroup`, `ErrorOccurrence` — a
 
 ## SDK packages
 
-All SDKs depend on **`@telemetry-tracker/core`** for HTTP ingest:
+All SDKs depend on **`@netpulse/core`** for HTTP ingest:
 
 1. `init({ ingestUrl, app, apiKey, … })`
 2. `trackEvent` / `trackError` / `screen` / `identify`
@@ -192,4 +192,4 @@ Details: [DEPLOYMENT.md](../DEPLOYMENT.md), [RAILWAY.md](./RAILWAY.md), [PRODUCT
 | SDK behavior | `packages/telemetry-core/src/index.ts` |
 | Tests | `apps/api/src/**/*.test.ts`, `*.integration.test.ts` (set `RUN_DB_INTEGRATION_TESTS=true`) |
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) and [good first issues](https://github.com/Telemetry-Tracker/telemetry-tracker/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+See [CONTRIBUTING.md](../CONTRIBUTING.md) and [good first issues](https://github.com/athrv17/netpulse/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).

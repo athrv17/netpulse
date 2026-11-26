@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { shutdown as coreShutdown } from "@telemetry-tracker/core";
+import { shutdown as coreShutdown } from "@netpulse/core";
 import {
   createUncaughtExceptionHandler,
   createUnhandledRejectionHandler,
