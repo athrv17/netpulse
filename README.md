@@ -2,7 +2,7 @@
 
 Self-hosted network device monitoring. NetPulse polls switches, access points, and servers over SNMP, evaluates alert rules against what it sees, delivers alerts to webhooks, and shows everything on a live multi-tenant dashboard.
 
-> Status: Phases 1 to 3 are complete (platform foundation, SNMP device monitoring, live WebSocket updates). Horizontal-scale ingestion and the AI assistant are tracked in the [roadmap](#roadmap) and specified in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
+> Status: Phases 1 to 4 are complete (platform foundation, SNMP device monitoring, live WebSocket updates, horizontal-scale ingestion load-tested with 10,000 simulated devices). The AI assistant is tracked in the [roadmap](#roadmap) and specified in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
 
 ## What is in the box
 
@@ -53,6 +53,9 @@ pnpm --filter api retention             # prune old data per project retention
 pnpm --filter api alert-rules-evaluator # evaluate scheduled alert conditions once
 pnpm --filter api alert-webhook-worker  # drain the webhook delivery queue
 pnpm --filter api device-poller         # poll SNMP devices (add -- --once for a single tick)
+pnpm --filter api sample-writer         # drain the Redis sample stream into Postgres (NETPULSE_SAMPLE_SINK=redis)
+pnpm --filter api seed:load-devices     # seed 10,000 simulated devices + API key for the k6 load test
+pnpm load:k6                            # k6 run load/k6-devices.js (see docs/SCALE.md)
 pnpm db:studio                          # Prisma Studio
 ```
 
@@ -77,7 +80,7 @@ All platform settings use the `NETPULSE_*` prefix (dashboard browser settings us
 1. **Phase 1 — Platform foundation** (done): multi-tenant API and dashboard, `@netpulse/*` packages, `NETPULSE_*` configuration, hosted-cloud marketing and billing removed.
 2. **Phase 2 — SNMP device monitoring** (done): `Device` and `DeviceSample` models, lease-based poller, device CRUD, `DEVICE_UNREACHABLE` / `DEVICE_LATENCY` alert conditions, devices dashboard, sample retention.
 3. **Phase 3 — Live updates** (done): WebSocket endpoint on the API with ticket-based auth; dashboard devices page subscribes instead of polling.
-4. **Phase 4 — Horizontal scale**: Redis Streams ingest with consumer-group writers, Redis pub/sub fan-out across two API instances behind Nginx, k6 load test with 10k simulated devices.
+4. **Phase 4 — Horizontal scale** (done): Redis Streams ingest with consumer-group writers, two API instances behind Nginx, k6 load test with 10k simulated devices. Results in [docs/SCALE.md](docs/SCALE.md).
 5. **Phase 5 — AI assistant**: natural-language queries over device and error telemetry, z-score anomaly detection, generated incident summaries.
 
 Details for every phase, including files to touch and verification steps, are in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).

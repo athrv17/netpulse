@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Horizontal scale (Phase 4): `NETPULSE_SAMPLE_SINK=redis` appends accepted samples to a Redis Stream; `sample-writer` consumer-group worker drains it into Postgres in batches with XPENDING/XCLAIM crash recovery; Redis-backed WebSocket ticket store so tickets work across API instances behind a load balancer; `deploy/nginx.conf` and a `scale` docker-compose profile (two API instances, writer, poller, Nginx); `seed:load-devices` and `load/k6-devices.js` for a 10,000-device load test. Measurements in docs/SCALE.md.
 - Live device updates (Phase 3): `SampleEventBus` publishing after each sample write, single-use WebSocket tickets (`POST /api/ws-ticket`), `GET /ws/devices` stream with per-user connection cap and session-expiry close, dashboard `useDeviceStream` hook with backoff reconnect; the Devices page polls only while the feed is offline.
 - Device monitoring (Phase 2): `Device` and `DeviceSample` models, SNMP + latency poller with lease-based claiming (`pnpm --filter api device-poller`), device CRUD and sample/interface routes, agent push endpoint `POST /ingest/device-samples`, `DEVICE_UNREACHABLE` and `DEVICE_LATENCY` alert conditions, device sample retention, Devices dashboard page with latency chart. See docs/DEVICES.md.
 

@@ -65,9 +65,9 @@ export async function wsRoutes(app: FastifyInstance, deps: WsRouteDeps = {}) {
   const pingIntervalMs = deps.pingIntervalMs ?? WS_PING_INTERVAL_MS;
   const now = deps.now ?? (() => new Date());
 
-  app.get<{ Querystring: { ticket?: string } }>("/devices", { websocket: true }, (socket: WebSocket, request) => {
+  app.get<{ Querystring: { ticket?: string } }>("/devices", { websocket: true }, async (socket: WebSocket, request) => {
     const raw = request.query.ticket;
-    const ticket = raw && WS_TICKET_RE.test(raw) ? tickets.redeem(raw, now()) : null;
+    const ticket = raw && WS_TICKET_RE.test(raw) ? await tickets.redeem(raw, now()) : null;
     if (!ticket) {
       socket.close(WS_CLOSE_INVALID_TICKET, "invalid or expired ticket");
       return;

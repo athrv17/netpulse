@@ -3,7 +3,8 @@ import { z } from "zod";
 import { prisma } from "../lib/db.js";
 import { createIngestAuthPreHandler, requireIngestProjectId } from "../middleware/ingest-auth.js";
 import { addIngestUnits } from "../lib/usage-meter.js";
-import { insertDeviceSamples, MAX_SAMPLE_ERROR_LENGTH } from "../lib/device-samples.js";
+import { MAX_SAMPLE_ERROR_LENGTH } from "../lib/device-samples.js";
+import { storeDeviceSamples } from "../lib/sample-sink.js";
 
 export const MAX_DEVICE_SAMPLES_PER_REQUEST = 500;
 
@@ -40,7 +41,7 @@ export async function deviceIngestRoutes(app: FastifyInstance) {
     });
     if (owned.length !== ids.length) return reply.code(404).send({ error: "One or more devices do not belong to this project" });
     const now = new Date();
-    await insertDeviceSamples(
+    await storeDeviceSamples(
       prisma,
       parsed.data.samples.map((s) => ({
         deviceId: s.deviceId,

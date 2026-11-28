@@ -11,7 +11,8 @@
     "db:generate": "pnpm --filter api exec prisma generate",
     "db:migrate": "pnpm --filter api exec prisma migrate dev",
     "db:studio": "pnpm --filter api exec prisma studio",
-    "db:seed-api-key": "pnpm --filter api seed:dev-api-key"
+    "db:seed-api-key": "pnpm --filter api seed:dev-api-key",
+    "load:k6": "k6 run load/k6-devices.js"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",

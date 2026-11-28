@@ -1,7 +1,8 @@
 import { hostname } from "node:os";
 import { Prisma, type Device, type PrismaClient } from "@prisma/client";
 import { DEFAULT_LATENCY_TCP_PORT, decryptDeviceSecret } from "./devices.js";
-import { insertDeviceSamples, type DeviceSampleInput } from "./device-samples.js";
+import type { DeviceSampleInput } from "./device-samples.js";
+import { storeDeviceSamples } from "./sample-sink.js";
 import { probeSnmp, type SnmpProbeResult, type SnmpTarget } from "./snmp-probe.js";
 import { probeLatency, resolveLatencyProbeMode, type LatencyProbeResult } from "./latency-probe.js";
 import { evaluateAlertRulesForProject } from "./alert-rules.js";
@@ -184,7 +185,7 @@ export async function runPollerTick(
       if (!sample.reachable) unreachable += 1;
       if (device.last_reachable !== null && device.last_reachable !== sample.reachable) flippedProjects.add(device.project_id);
     }
-    inserted = await insertDeviceSamples(prisma, samples, now);
+    inserted = await storeDeviceSamples(prisma, samples, now);
     const releasedAt = new Date();
     await Promise.all(devices.map((device) => releaseDevice(prisma, device, workerId, releasedAt)));
   }

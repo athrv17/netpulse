@@ -4,6 +4,10 @@ import { deviceIngestRoutes } from "./routes/device-ingest.js";
 import { wsEnabled, wsRoutes, wsTicketRoutes } from "./routes/ws.js";
 import { setSampleEventBus } from "./lib/sample-events.js";
 import { PostgresSampleEventBus, resolveSampleBusKind } from "./lib/sample-events-postgres.js";
+import { getSampleSink } from "./lib/sample-sink.js";
+import { getRedis, isRedisConfigured } from "./lib/redis.js";
+import { setWsTicketStore } from "./lib/ws-tickets.js";
+import { RedisWsTicketStore } from "./lib/ws-tickets-redis.js";
 import websocket from "@fastify/websocket";
 import { redactSecrets } from "./lib/checkin-secrets.js";
 import { signupStatsRoutes } from "./routes/signup-stats.js";
@@ -76,7 +80,14 @@ export async function createApp(): Promise<FastifyInstance> {
 
   await app.register(cors, { delegator: corsDelegator });
 
+  if (!isTest) {
+    // Resolve the sink once at startup so NETPULSE_SAMPLE_SINK=redis without REDIS_URL fails loudly here.
+    app.log.info({ sampleSink: getSampleSink().kind }, "sample sink");
+  }
+
   if (wsEnabled()) {
+    // Behind a load balancer the ticket issued by one instance is redeemed on another.
+    if (!isTest && isRedisConfigured()) setWsTicketStore(new RedisWsTicketStore(getRedis()));
     // The poller and other API instances publish through Postgres NOTIFY; this instance LISTENs and
     // fans out to its sockets. Tests keep the in-memory bus.
     if (resolveSampleBusKind() === "postgres") {

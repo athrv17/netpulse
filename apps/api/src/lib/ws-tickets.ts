@@ -28,7 +28,7 @@ export function resolveWsTicketTtlMs(env: NodeJS.ProcessEnv = process.env): numb
 export interface WsTicketStore {
   issue(input: { userId: string; projectId: string; sessionExpiresAt: Date; now?: Date; ttlMs?: number }): string;
   /** Returns the ticket once and deletes it; null when unknown, expired or already used. */
-  redeem(ticket: string, now?: Date): WsTicket | null;
+  redeem(ticket: string, now?: Date): Promise<WsTicket | null>;
 }
 
 export class InMemoryWsTicketStore implements WsTicketStore {
@@ -52,7 +52,7 @@ export class InMemoryWsTicketStore implements WsTicketStore {
     return ticket;
   }
 
-  redeem(ticket: string, now = new Date()): WsTicket | null {
+  async redeem(ticket: string, now = new Date()): Promise<WsTicket | null> {
     const found = this.tickets.get(ticket);
     if (!found) return null;
     this.tickets.delete(ticket);

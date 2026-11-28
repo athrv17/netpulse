@@ -15,3 +15,8 @@ dist
 !packages/telemetry-next/dist/**
 apps/api/node_modules
 .pulse-beacon-studio-ref
+
+# Load test artifacts (contain an ingest API key and 10k ids)
+load/devices.json
+load/k6.env
+load/results/

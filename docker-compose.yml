@@ -20,6 +20,56 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - netpulse_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Two API instances + stream writer + poller behind Nginx: docker compose --profile scale up --build
+  # Needs apps/api/.env with CHECKIN_ENCRYPTION_KEY set; dashboard API_URL=http://localhost:8080.
+  api-1: &api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    profiles: ["scale"]
+    env_file: apps/api/.env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/telemetry
+      REDIS_URL: redis://redis:6379
+      NETPULSE_SAMPLE_SINK: redis
+      PORT: "3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  api-2:
+    <<: *api
+  sample-writer:
+    <<: *api
+    command: ["node", "dist/jobs/run-sample-writer.js"]
+  device-poller:
+    <<: *api
+    command: ["node", "dist/jobs/run-device-poller.js"]
+  nginx:
+    image: nginx:1.27-alpine
+    profiles: ["scale"]
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-1
+      - api-2
+
   # Optional SNMP target for demoing device monitoring without hardware:
   #   docker compose --profile demo up -d
   # then add a device with host 127.0.0.1, port 1161, community "public" (see docs/DEVICES.md).
@@ -31,3 +81,4 @@ services:
 
 volumes:
   netpulse_pgdata:
+  netpulse_redis:

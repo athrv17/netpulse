@@ -18,6 +18,8 @@
     "brief-worker": "tsx src/jobs/run-brief-worker.ts",
     "alert-webhook-worker": "tsx src/jobs/run-alert-webhook-worker.ts",
     "device-poller": "tsx src/jobs/run-device-poller.ts",
+    "sample-writer": "tsx src/jobs/run-sample-writer.ts",
+    "seed:load-devices": "tsx scripts/seed-load-devices.ts",
     "seed:dev-api-key": "tsx scripts/seed-dev-api-key.ts"
   },
   "dependencies": {
@@ -31,6 +33,7 @@
     "@sentry/node": "^10.66.0",
     "cron-parser": "^5.4.0",
     "fastify": "^5.12.6",
+    "ioredis": "^5",
     "net-snmp": "^3",
     "pg": "^8",
     "prisma": "^6.19.3",
