@@ -15,8 +15,11 @@ import {
   type DeviceStatus,
 } from "@/lib/devices";
 import { deviceAction } from "./actions";
+import { anomalyAction } from "../anomalies/actions";
+import { anomalyCountsByDevice } from "@/lib/anomalies";
 import { DeviceForm } from "./DeviceForm";
 import { DeviceSparkline } from "./DeviceSparkline";
+import { AnomalyBadge } from "./AnomalyBadge";
 
 const buttonClass = "rounded border border-border px-3 py-2 hover:bg-muted disabled:opacity-50";
 const date = (value: string | null) => (value ? new Date(value).toLocaleString() : "—");
@@ -62,6 +65,16 @@ export function DevicesClient({ initial, highlight = null, refreshMs = REFRESH_M
   const [interfaces, setInterfaces] = useState<{ id: string; ts: string | null; rows: Array<[string, string]> } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [anomalyCounts, setAnomalyCounts] = useState<Record<string, number>>({});
+
+  // Anomaly badges are decoration: a failure here must never break the devices table.
+  useEffect(() => {
+    let cancelled = false;
+    anomalyAction(24 * 60, 200)
+      .then((r) => { if (!cancelled) setAnomalyCounts(anomalyCountsByDevice(r.anomalies)); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
 
   async function run(fn: () => Promise<void>) {
     setBusy(true);
@@ -128,7 +141,7 @@ export function DevicesClient({ initial, highlight = null, refreshMs = REFRESH_M
           <thead><tr>{["Name", "Type", "Host", "Status", "Latency", "Last seen", "Actions"].map((h) => <th className="p-3" key={h}>{h}</th>)}</tr></thead>
           <tbody>
             {data.devices.map((d) => (
-              <DeviceRows key={d.id} device={d} expanded={expanded === d.id} highlighted={highlight === d.id} canEdit={data.canEdit} busy={busy}
+              <DeviceRows key={d.id} device={d} expanded={expanded === d.id} highlighted={highlight === d.id} canEdit={data.canEdit} busy={busy} anomalies={anomalyCounts[d.id] ?? 0}
                 onToggle={() => setExpanded(expanded === d.id ? null : d.id)}
                 onEdit={() => openForm(d)}
                 onPollNow={() => run(async () => { await deviceAction("POST", d.id, "poll-now"); await refresh(); })}
@@ -162,6 +175,7 @@ type RowProps = {
   highlighted: boolean;
   canEdit: boolean;
   busy: boolean;
+  anomalies: number;
   onToggle: () => void;
   onEdit: () => void;
   onPollNow: () => void;
@@ -170,11 +184,11 @@ type RowProps = {
   onInterfaces: () => void;
 };
 
-function DeviceRows({ device: d, expanded, highlighted, canEdit, busy, onToggle, onEdit, onPollNow, onToggleEnabled, onDelete, onInterfaces }: RowProps) {
+function DeviceRows({ device: d, expanded, highlighted, canEdit, busy, anomalies, onToggle, onEdit, onPollNow, onToggleEnabled, onDelete, onInterfaces }: RowProps) {
   return (
     <>
       <tr className={`border-t border-border ${highlighted ? "bg-amber-50 dark:bg-amber-950/30" : ""}`} data-device-id={d.id}>
-        <td className="p-3 font-medium">{d.name}</td>
+        <td className="p-3 font-medium">{d.name}<AnomalyBadge count={anomalies} deviceId={d.id} /></td>
         <td className="p-3">{deviceTypeLabel(d.type)}</td>
         <td className="p-3 font-mono text-xs">{d.host}{d.snmp_port !== 161 ? `:${d.snmp_port}` : ""}</td>
         <td className="p-3"><StatusDot device={d} />{d.last_error && !d.last_reachable && <span className="block max-w-xs truncate text-xs text-muted-foreground" title={d.last_error}>{d.last_error}</span>}</td>

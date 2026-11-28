@@ -150,6 +150,17 @@ export type DeviceLatencyCondition = {
   aggregate: "avg" | "p95";
 };
 
+export type AnomalyKindName = "LATENCY" | "ERROR_RATE" | "PACKET_LOSS";
+
+/** Fires when the anomaly scan (Phase 5) wrote a row with z >= minZ in the window. */
+export type AnomalyDetectedCondition = {
+  type: "ANOMALY_DETECTED";
+  /** Kinds to watch; null = any. */
+  kinds: AnomalyKindName[] | null;
+  minZ: number;
+  windowMinutes: number;
+};
+
 /** Discriminated condition union — add kinds as evaluators ship. */
 export type AlertRuleCondition =
   | ErrorCountCondition
@@ -161,7 +172,8 @@ export type AlertRuleCondition =
   | NoEventsCondition
   | HeartbeatCondition
   | DeviceUnreachableCondition
-  | DeviceLatencyCondition;
+  | DeviceLatencyCondition
+  | AnomalyDetectedCondition;
 
 export type AlertRuleConditionType = AlertRuleCondition["type"];
 
@@ -182,6 +194,7 @@ export const SCHEDULED_CONDITION_TYPES = new Set<AlertRuleConditionType>([
   "ERROR_RATE",
   "DEVICE_UNREACHABLE",
   "DEVICE_LATENCY",
+  "ANOMALY_DETECTED",
 ]);
 
 export type AlertRulePublic = {
@@ -271,6 +284,19 @@ const deviceLatencyConditionSchema = z.object({
   aggregate: z.enum(["avg", "p95"]).optional().default("avg"),
 });
 
+const anomalyDetectedConditionSchema = z.object({
+  type: z.literal("ANOMALY_DETECTED"),
+  kinds: z
+    .array(z.enum(["LATENCY", "ERROR_RATE", "PACKET_LOSS"]))
+    .min(1)
+    .max(3)
+    .nullable()
+    .optional()
+    .transform((v) => (v === undefined || v === null ? null : [...new Set(v)])),
+  minZ: z.number().min(1).max(99).optional().default(3),
+  windowMinutes: windowMinutesSchema,
+});
+
 const conditionSchema = z.discriminatedUnion("type", [
   errorCountConditionSchema,
   errorRateConditionSchema,
@@ -282,6 +308,7 @@ const conditionSchema = z.discriminatedUnion("type", [
   heartbeatConditionSchema,
   deviceUnreachableConditionSchema,
   deviceLatencyConditionSchema,
+  anomalyDetectedConditionSchema,
 ]);
 
 const conditionsSchema = z
@@ -410,6 +437,13 @@ function normalizeCondition(
         thresholdMs: c.thresholdMs,
         windowMinutes: c.windowMinutes,
         aggregate: c.aggregate,
+      };
+    case "ANOMALY_DETECTED":
+      return {
+        type: "ANOMALY_DETECTED",
+        kinds: c.kinds,
+        minZ: c.minZ,
+        windowMinutes: c.windowMinutes,
       };
     default: {
       const _exhaustive: never = c;
@@ -825,7 +859,7 @@ type ConditionEvalResult =
   | {
       ok: true;
       summary: string;
-      hrefHint?: "errors" | "sessions" | "billing" | "overview" | "events" | "devices";
+      hrefHint?: "errors" | "sessions" | "billing" | "overview" | "events" | "devices" | "anomalies";
       /** Set with hrefHint "events" so the alert link opens that event name. */
       eventName?: string;
       /** Set with hrefHint "devices" so the alert link highlights that device. */
@@ -1171,6 +1205,44 @@ async function evaluateDeviceLatencyCondition(
   };
 }
 
+function anomalyKindLabel(kind: AnomalyKindName): string {
+  switch (kind) {
+    case "LATENCY": return "latency";
+    case "PACKET_LOSS": return "packet loss";
+    case "ERROR_RATE": return "error rate";
+  }
+}
+
+/** Fires when the anomaly scan wrote at least one row with z >= minZ in the window. */
+async function evaluateAnomalyDetectedCondition(
+  prisma: PrismaClient,
+  projectId: string,
+  condition: AnomalyDetectedCondition
+): Promise<ConditionEvalResult> {
+  const since = windowSince(condition.windowMinutes);
+  const rows = await prisma.anomaly.findMany({
+    where: {
+      project_id: projectId,
+      ts: { gte: since },
+      z: { gte: condition.minZ },
+      ...(condition.kinds ? { kind: { in: condition.kinds } } : {}),
+    },
+    orderBy: [{ z: "desc" }],
+    take: 5,
+    select: { kind: true, z: true, value: true, mean: true, device: { select: { id: true, name: true } } },
+  });
+  if (rows.length === 0) return { ok: false };
+  const worst = rows[0]!;
+  const subject = worst.device ? worst.device.name : "project";
+  const others = rows.length > 1 ? ` (+${rows.length - 1} more)` : "";
+  return {
+    ok: true,
+    hrefHint: "anomalies",
+    deviceId: worst.device?.id,
+    summary: `${subject} ${anomalyKindLabel(worst.kind)} anomaly z=${Math.round(worst.z * 10) / 10} (${Math.round(worst.value * 10) / 10} vs baseline ${Math.round(worst.mean * 10) / 10}) in the last ${formatWindow(condition.windowMinutes)}${others}`,
+  };
+}
+
 async function evaluateCondition(
   prisma: PrismaClient,
   projectId: string,
@@ -1197,6 +1269,8 @@ async function evaluateCondition(
       return evaluateDeviceUnreachableCondition(prisma, projectId, condition);
     case "DEVICE_LATENCY":
       return evaluateDeviceLatencyCondition(prisma, projectId, condition);
+    case "ANOMALY_DETECTED":
+      return evaluateAnomalyDetectedCondition(prisma, projectId, condition);
     default: {
       const _exhaustive: never = condition;
       return _exhaustive;
@@ -1214,6 +1288,9 @@ function hrefForHints(
   }
   if (hints.length > 0 && hints.every((h) => h === "devices")) {
     return deviceId ? `/dashboard/devices?device=${encodeURIComponent(deviceId)}` : "/dashboard/devices";
+  }
+  if (hints.length > 0 && hints.every((h) => h === "anomalies")) {
+    return "/dashboard/anomalies";
   }
   if (hints.includes("billing") && hints.every((h) => h === "billing")) {
     return "/dashboard/settings/billing";

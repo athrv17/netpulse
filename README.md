@@ -2,7 +2,7 @@
 
 Self-hosted network device monitoring. NetPulse polls switches, access points, and servers over SNMP, evaluates alert rules against what it sees, delivers alerts to webhooks, and shows everything on a live multi-tenant dashboard.
 
-> Status: Phases 1 to 4 are complete (platform foundation, SNMP device monitoring, live WebSocket updates, horizontal-scale ingestion load-tested with 10,000 simulated devices). The AI assistant is tracked in the [roadmap](#roadmap) and specified in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
+> Status: all five phases are complete: platform foundation, SNMP device monitoring, live WebSocket updates, horizontal-scale ingestion load-tested with 10,000 simulated devices, and an AI assistant with z-score anomaly detection and generated incident summaries (works with a free local Ollama or any OpenAI-compatible endpoint). See the [roadmap](#roadmap) and [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
 
 ## What is in the box
 
@@ -81,12 +81,13 @@ All platform settings use the `NETPULSE_*` prefix (dashboard browser settings us
 2. **Phase 2 — SNMP device monitoring** (done): `Device` and `DeviceSample` models, lease-based poller, device CRUD, `DEVICE_UNREACHABLE` / `DEVICE_LATENCY` alert conditions, devices dashboard, sample retention.
 3. **Phase 3 — Live updates** (done): WebSocket endpoint on the API with ticket-based auth; dashboard devices page subscribes instead of polling.
 4. **Phase 4 — Horizontal scale** (done): Redis Streams ingest with consumer-group writers, two API instances behind Nginx, k6 load test with 10k simulated devices. Results in [docs/SCALE.md](docs/SCALE.md).
-5. **Phase 5 — AI assistant**: natural-language queries over device and error telemetry, z-score anomaly detection, generated incident summaries.
+5. **Phase 5 — AI assistant** (done): tool-calling chat over device, anomaly, alert and error telemetry (project-scoped tools, PII-scrubbed), 30-minute-bucket z-score anomaly scan with an `ANOMALY_DETECTED` alert condition, and generated Impact / Timeline / Likely cause / Next steps incident summaries. Provider is any OpenAI-compatible endpoint; verified with a local Ollama. Details in [docs/AI.md](docs/AI.md).
 
 Details for every phase, including files to touch and verification steps, are in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
 
 ## Documentation
 
+- [docs/AI.md](docs/AI.md) — assistant tools, anomaly detection, incident summaries, provider setup
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — request flow, data model, workers
 - [docs/ALERT-RULES.md](docs/ALERT-RULES.md) and [docs/ALERT-WEBHOOKS.md](docs/ALERT-WEBHOOKS.md)
 - [docs/CHECK-INS.md](docs/CHECK-INS.md), [docs/PII-SCRUBBING.md](docs/PII-SCRUBBING.md), [docs/RBAC.md](docs/RBAC.md)

@@ -2,6 +2,7 @@ import { checkInManagementRoutes, checkInPingRoutes } from "./routes/checkins.js
 import { deviceRoutes } from "./routes/devices.js";
 import { deviceIngestRoutes } from "./routes/device-ingest.js";
 import { wsEnabled, wsRoutes, wsTicketRoutes } from "./routes/ws.js";
+import { aiRoutes } from "./routes/ai-chat.js";
 import { setSampleEventBus } from "./lib/sample-events.js";
 import { PostgresSampleEventBus, resolveSampleBusKind } from "./lib/sample-events-postgres.js";
 import { getSampleSink } from "./lib/sample-sink.js";
@@ -21,6 +22,7 @@ import { resolveCorsOptionsForRequest } from "./lib/cors-config.js";
 import { genReqId, registerObservabilityHooks } from "./lib/observability.js";
 import { registerSecurityHeaders } from "./lib/security-headers.js";
 import {
+  rateLimitMaxAi,
   rateLimitMaxApi,
   rateLimitMaxAuth,
   rateLimitMaxIngest,
@@ -204,6 +206,19 @@ export async function createApp(): Promise<FastifyInstance> {
       await f.register(mcpTokenRoutes);
       await f.register(billingRoutes);
       await f.register(affiliatesAdminRoutes);
+    },
+    { prefix: "/api" }
+  );
+
+  // AI assistant (Phase 5): own, lower rate limit because one chat turn can mean several model calls.
+  await app.register(
+    async function aiScope(f) {
+      await f.register(rateLimit, {
+        max: rateLimitMaxAi(isTest),
+        timeWindow: RATE_LIMIT_WINDOW_MS,
+        keyGenerator: clientIpKeyGenerator,
+      });
+      await f.register(aiRoutes);
     },
     { prefix: "/api" }
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DashboardCommandPalette } from "./DashboardCommandPalette";
 import { DashboardQuickActions } from "./DashboardQuickActions";
@@ -29,6 +29,14 @@ export function DashboardTopNavActions({
         <DashboardQuickActions />
       </div>
       {notificationsSlot}
+      <Link
+        href="/dashboard/assistant"
+        aria-label="Ask NetPulse"
+        title="Ask NetPulse"
+        className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-surface/60 hover:text-foreground"
+      >
+        <Sparkles className="h-4 w-4" />
+      </Link>
       <Link
         href="/docs"
         aria-label="Documentation"

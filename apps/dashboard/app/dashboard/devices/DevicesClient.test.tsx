@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 const { action, stream } = vi.hoisted(() => ({ action: vi.fn(), stream: { status: "live" as string, onSample: null as null | ((e: unknown) => void) } }));
 vi.mock("./actions", () => ({ deviceAction: action }));
+vi.mock("../anomalies/actions", () => ({ anomalyAction: vi.fn(async () => ({ windowMinutes: 1440, scan: "ok", anomalies: [] })) }));
 vi.mock("@/lib/use-device-stream", () => ({
   useDeviceStream: ({ onSample }: { onSample: (e: unknown) => void }) => { stream.onSample = onSample; return stream.status; },
 }));

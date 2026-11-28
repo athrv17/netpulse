@@ -62,6 +62,7 @@ function liveTx() {
     },
     errorGroup: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     deviceSample: { deleteMany: vi.fn(async () => ({ count: 7 })), count: vi.fn(async () => 0) },
+    anomaly: { deleteMany: vi.fn(async () => ({ count: 2 })), count: vi.fn(async () => 0) },
     $executeRaw: executeRaw,
   };
 }
@@ -130,6 +131,7 @@ describe("runRetentionSweep", () => {
       session: { deleteMany: vi.fn(async () => ({ count: 0 })) },
       errorGroup: { deleteMany: vi.fn(async () => ({ count: 0 })) },
       deviceSample: { deleteMany: vi.fn(async () => ({ count: 0 })), count: vi.fn(async () => 0) },
+      anomaly: { deleteMany: vi.fn(async () => ({ count: 0 })), count: vi.fn(async () => 0) },
       $executeRaw: executeRaw,
     };
     const prisma = {
@@ -172,6 +174,10 @@ describe("runRetentionSweep", () => {
       count: vi.fn(async () => 6),
       deleteMany: vi.fn(async () => ({ count: 99 })),
     };
+    const anomaly = {
+      count: vi.fn(async () => 4),
+      deleteMany: vi.fn(async () => ({ count: 99 })),
+    };
     const queryRaw = vi.fn(async (query: unknown) => {
       const sql = sqlFromExecuteRaw(query);
       if (sql.includes("CheckIn")) return [{ count: 0n }];
@@ -186,6 +192,7 @@ describe("runRetentionSweep", () => {
       session,
       errorGroup,
       deviceSample,
+      anomaly,
       $queryRaw: queryRaw,
       $executeRaw: executeRaw,
     };
@@ -207,7 +214,10 @@ describe("runRetentionSweep", () => {
       errorGroupsDeleted: 3,
       sourceMapsDeleted: 5,
       deviceSamplesDeleted: 6,
+      anomaliesDeleted: 4,
     });
+    expect(anomaly.count).toHaveBeenCalledWith({ where: { project_id: "project-1", ts: { lt: new Date("2026-04-22T10:00:00.000Z") } } });
+    expect(anomaly.deleteMany).not.toHaveBeenCalled();
     expect(deviceSample.count).toHaveBeenCalledWith({
       where: { ts: { lt: new Date("2026-04-22T10:00:00.000Z") }, device: { project_id: "project-1" } },
     });

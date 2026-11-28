@@ -32,6 +32,10 @@ export const AUDIT_ACTIONS = {
   AFFILIATE_DISPUTE_CREATED: "affiliate.dispute.created",
   /** Refund/dispute arrived for a referred org but no commission row matched. */
   AFFILIATE_COMMISSION_NOT_FOUND: "affiliate.commission.not_found",
+  /** A user asked the AI assistant a question (Phase 5). The prompt text is never stored. */
+  AI_CHAT: "ai.chat",
+  /** A user requested a generated incident summary (Phase 5). */
+  AI_INCIDENT_SUMMARY: "ai.incident_summary",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

@@ -79,6 +79,29 @@ services:
     ports:
       - "127.0.0.1:1161:161/udp"
 
+  # Phase 5: free local LLM for the assistant. Pull a tool-capable model once:
+  #   docker compose exec ollama ollama pull qwen2.5:7b
+  # then point the API at it: NETPULSE_AI_BASE_URL=http://ollama:11434/v1 NETPULSE_AI_MODEL=qwen2.5:7b
+  ollama:
+    image: ollama/ollama
+    profiles: ["ai"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - netpulse_ollama:/root/.ollama
+
+  anomaly-scan:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    profiles: ["ai"]
+    command: ["node", "dist/jobs/run-anomaly-scan.js"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/telemetry
+    depends_on:
+      - postgres
+
 volumes:
   netpulse_pgdata:
   netpulse_redis:
+  netpulse_ollama:

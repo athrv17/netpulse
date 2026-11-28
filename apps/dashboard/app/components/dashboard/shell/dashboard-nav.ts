@@ -13,7 +13,9 @@ import {
   Search,
   Settings,
   Siren,
+  Sparkles,
   TriangleAlert,
+  Waves,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -28,6 +30,8 @@ export type DashboardNavItem = {
 export type DashboardNavIcon =
   | "overview"
   | "devices"
+  | "anomalies"
+  | "assistant"
   | "search"
   | "issues"
   | "events"
@@ -50,6 +54,8 @@ export type SidebarNavItem = DashboardNavItem & {
 export const DASHBOARD_NAV: SidebarNavItem[] = [
   { href: "/dashboard/overview", label: "Overview", enabled: true, icon: "overview" },
   { href: "/dashboard/devices", label: "Devices", enabled: true, icon: "devices" },
+  { href: "/dashboard/anomalies", label: "Anomalies", enabled: true, icon: "anomalies" },
+  { href: "/dashboard/assistant", label: "Assistant", enabled: true, icon: "assistant" },
   { href: "/dashboard/errors", label: "Issues", enabled: true, icon: "issues" },
   { href: "/dashboard/events", label: "Events", enabled: true, icon: "events" },
   { href: "/dashboard/sessions", label: "Sessions", enabled: true, icon: "sessions" },
@@ -76,6 +82,8 @@ export const SETTINGS_NAV: SidebarNavItem = {
 export const NAV_ICONS: Record<DashboardNavIcon, LucideIcon> = {
   overview: LayoutDashboard,
   devices: Router,
+  anomalies: Waves,
+  assistant: Sparkles,
   search: Search,
   issues: TriangleAlert,
   events: Zap,

@@ -32,7 +32,8 @@ export type AlertConditionType =
   | "NO_EVENTS"
   | "HEARTBEAT"
   | "DEVICE_UNREACHABLE"
-  | "DEVICE_LATENCY";
+  | "DEVICE_LATENCY"
+  | "ANOMALY_DETECTED";
 
 export type ErrorCountCondition = {
   type: "ERROR_COUNT";
@@ -101,6 +102,15 @@ export type DeviceLatencyCondition = {
   aggregate: "avg" | "p95";
 };
 
+export type AnomalyKindName = "LATENCY" | "ERROR_RATE" | "PACKET_LOSS";
+
+export type AnomalyDetectedCondition = {
+  type: "ANOMALY_DETECTED";
+  kinds: AnomalyKindName[] | null;
+  minZ: number;
+  windowMinutes: number;
+};
+
 export type AlertRuleCondition =
   | ErrorCountCondition
   | ErrorRateCondition
@@ -111,7 +121,8 @@ export type AlertRuleCondition =
   | NoEventsCondition
   | HeartbeatCondition
   | DeviceUnreachableCondition
-  | DeviceLatencyCondition;
+  | DeviceLatencyCondition
+  | AnomalyDetectedCondition;
 
 export type AlertRuleRow = {
   id: string;
@@ -406,6 +417,8 @@ export function conditionTypeLabel(type: AlertConditionType): string {
       return "Device unreachable";
     case "DEVICE_LATENCY":
       return "Device latency";
+    case "ANOMALY_DETECTED":
+      return "Anomaly detected";
     default: {
       const _exhaustive: never = type;
       return _exhaustive;
@@ -455,6 +468,10 @@ function formatConditionSummary(c: AlertRuleCondition): string {
     case "DEVICE_LATENCY": {
       const scope = c.deviceIds ? `${c.deviceIds.length} device${c.deviceIds.length === 1 ? "" : "s"}` : "any device";
       return `${scope} ${c.aggregate} latency ≥ ${c.thresholdMs} ms / ${c.windowMinutes}m`;
+    }
+    case "ANOMALY_DETECTED": {
+      const kinds = c.kinds ? c.kinds.map((k) => k.toLowerCase().replace("_", " ")).join(", ") : "any";
+      return `${kinds} anomaly z ≥ ${c.minZ} / ${c.windowMinutes}m`;
     }
     default: {
       const _exhaustive: never = c;

@@ -283,6 +283,7 @@ model Project {
   source_map_artifacts SourceMapArtifact[]
   brief_acknowledgements BriefAcknowledgement[]
   devices         Device[]
+  anomalies       Anomaly[]
 
   @@unique([organization_id, slug])
   @@index([organization_id])
@@ -1079,10 +1080,43 @@ model Device {
   updated_at            DateTime     @updatedAt @map("updated_at")
   deleted_at            DateTime?    @map("deleted_at")
   samples               DeviceSample[]
+  anomalies             Anomaly[]
 
   @@unique([project_id, host, snmp_port])
   @@index([project_id, deleted_at])
   @@index([enabled, next_poll_at])
+}
+
+/// What an anomaly row measures (Phase 5 z-score scan).
+enum AnomalyKind {
+  LATENCY
+  ERROR_RATE
+  PACKET_LOSS
+}
+
+/// One bucket that deviated from its trailing baseline by >= z threshold. Rows are keyed by a
+/// deterministic id (project, device, kind, bucket) so the 5-minute scan is idempotent; project-level
+/// kinds (ERROR_RATE) have device_id = null.
+model Anomaly {
+  id         String      @id
+  project_id String      @map("project_id")
+  project    Project     @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  device_id  String?     @map("device_id")
+  device     Device?     @relation(fields: [device_id], references: [id], onDelete: Cascade)
+  kind       AnomalyKind
+  /// Start of the 30-minute bucket.
+  ts         DateTime
+  value      Float
+  mean       Float
+  stddev     Float
+  z          Float
+  /// Generated incident summary text, when one has been attached.
+  summary    String?
+  created_at DateTime    @default(now()) @map("created_at")
+
+  @@unique([project_id, device_id, kind, ts])
+  @@index([project_id, ts(sort: Desc)])
+  @@index([device_id, ts(sort: Desc)])
 }
 
 model DeviceSample {

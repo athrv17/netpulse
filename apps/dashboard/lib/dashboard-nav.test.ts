@@ -19,6 +19,11 @@ describe("dashboard sidebar nav", () => {
     expect(navLabelForPath("/dashboard/overview")).toBe("Overview");
   });
 
+  it("labels the anomalies and assistant routes", () => {
+    expect(navLabelForPath("/dashboard/anomalies")).toBe("Anomalies");
+    expect(navLabelForPath("/dashboard/assistant")).toBe("Assistant");
+  });
+
   it("labels the visits route", () => {
     expect(navLabelForPath("/dashboard/visits")).toBe("Visits");
     expect(isNavItemActive("/dashboard/visits", "/dashboard/sessions")).toBe(false);

@@ -18,11 +18,13 @@
     "brief-worker": "tsx src/jobs/run-brief-worker.ts",
     "alert-webhook-worker": "tsx src/jobs/run-alert-webhook-worker.ts",
     "device-poller": "tsx src/jobs/run-device-poller.ts",
+    "anomaly-scan": "tsx src/jobs/run-anomaly-scan.ts",
     "sample-writer": "tsx src/jobs/run-sample-writer.ts",
     "seed:load-devices": "tsx scripts/seed-load-devices.ts",
     "seed:dev-api-key": "tsx scripts/seed-dev-api-key.ts"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "1.0.65",
     "@aws-sdk/client-s3": "^3.758.0",
     "@fastify/cors": "^10.0.1",
     "@fastify/rate-limit": "^10.1.1",
@@ -31,6 +33,7 @@
     "@modelcontextprotocol/sdk": "^1.26.0",
     "@prisma/client": "^6.19.3",
     "@sentry/node": "^10.66.0",
+    "ai": "5.0.294",
     "cron-parser": "^5.4.0",
     "fastify": "^5.12.6",
     "ioredis": "^5",

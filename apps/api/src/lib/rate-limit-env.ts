@@ -31,6 +31,11 @@ export function rateLimitMaxMcp(isTest: boolean): number {
   return parsePositiveInt("RATE_LIMIT_MAX_MCP", isTest ? 100_000 : 300);
 }
 
+/** AI assistant routes (Phase 5): each chat turn may cost several model calls, so keep this low. */
+export function rateLimitMaxAi(isTest: boolean): number {
+  return parsePositiveInt("RATE_LIMIT_AI_MAX", isTest ? 100_000 : 30);
+}
+
 /**
  * Stripe webhook POSTs — signature verify is cheap but unbounded abuse still wastes CPU.
  * Default is intentionally high: one Stripe account can burst many events (and retries)
