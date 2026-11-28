@@ -6,6 +6,8 @@ import "../lib/env-compat.js";
  */
 import { prisma } from "../lib/db.js";
 import { defaultWorkerId, resolvePollerConfig, runPollerTick } from "../lib/device-poller.js";
+import { setSampleEventBus } from "../lib/sample-events.js";
+import { PostgresSampleEventBus, resolveSampleBusKind } from "../lib/sample-events-postgres.js";
 
 const ONCE = process.argv.includes("--once");
 
@@ -33,6 +35,8 @@ Environment:
 
 const config = resolvePollerConfig();
 const workerId = defaultWorkerId();
+// Publish-only: samples stored here reach API WebSocket clients through Postgres NOTIFY.
+if (resolveSampleBusKind() === "postgres") setSampleEventBus(new PostgresSampleEventBus(prisma, process.env.DATABASE_URL));
 let stopping = false;
 
 function sleep(ms: number): Promise<void> {

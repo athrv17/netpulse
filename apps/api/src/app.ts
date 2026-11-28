@@ -2,6 +2,8 @@ import { checkInManagementRoutes, checkInPingRoutes } from "./routes/checkins.js
 import { deviceRoutes } from "./routes/devices.js";
 import { deviceIngestRoutes } from "./routes/device-ingest.js";
 import { wsEnabled, wsRoutes, wsTicketRoutes } from "./routes/ws.js";
+import { setSampleEventBus } from "./lib/sample-events.js";
+import { PostgresSampleEventBus, resolveSampleBusKind } from "./lib/sample-events-postgres.js";
 import websocket from "@fastify/websocket";
 import { redactSecrets } from "./lib/checkin-secrets.js";
 import { signupStatsRoutes } from "./routes/signup-stats.js";
@@ -75,6 +77,16 @@ export async function createApp(): Promise<FastifyInstance> {
   await app.register(cors, { delegator: corsDelegator });
 
   if (wsEnabled()) {
+    // The poller and other API instances publish through Postgres NOTIFY; this instance LISTENs and
+    // fans out to its sockets. Tests keep the in-memory bus.
+    if (resolveSampleBusKind() === "postgres") {
+      const bus = new PostgresSampleEventBus(prisma, process.env.DATABASE_URL, { listen: true });
+      await bus.start();
+      setSampleEventBus(bus);
+      app.addHook("onClose", async () => {
+        await bus.stop();
+      });
+    }
     // Live device updates. Auth happens inside the handler via a single-use ticket, so the
     // upgrade itself is only IP rate limited.
     await app.register(websocket, { options: { maxPayload: 16 * 1024 } });

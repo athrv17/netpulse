@@ -87,14 +87,16 @@ describe("Devices dashboard", () => {
     await waitFor(() => expect(action).toHaveBeenCalledWith("DELETE", base.id));
   });
 
-  it("applies live sample frames to the table and shows the feed status", () => {
-    render(<DevicesClient initial={{ devices: [base], canEdit: false, poller: "ok", limit: null }} refreshMs={0} />);
+  it("applies live sample frames to the table, shows the feed status and clears a stale poller banner", () => {
+    render(<DevicesClient initial={{ devices: [base], canEdit: false, poller: "unavailable", limit: null }} refreshMs={0} />);
     expect(screen.getByTestId("stream-status").textContent).toBe("live");
+    expect(screen.getByRole("alert").textContent).toContain("poller is not running");
     expect(screen.getByText("Up")).toBeTruthy();
     act(() => stream.onSample!({ type: "device.sample", projectId: "p", deviceId: base.id, ts: "2026-11-28T11:00:00.000Z", reachable: false, latencyMs: null, packetLossPct: 100, error: "snmp: timeout" }));
     expect(screen.getByText("Down")).toBeTruthy();
     expect(screen.getByText("snmp: timeout")).toBeTruthy();
     expect(screen.getByTestId("devices-up").textContent).toBe("0");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("ignores stale frames older than the row and unknown devices", () => {

@@ -10,6 +10,8 @@ export const WS_CLOSE_INVALID_TICKET = 4401;
 export const WS_CLOSE_TOO_MANY = 4429;
 export const WS_CLOSE_SESSION_EXPIRED = 4440;
 export const WS_PING_INTERVAL_MS = 25_000;
+/** Largest delay Node's setTimeout accepts without overflowing to 1 ms. */
+export const MAX_TIMER_MS = 2_147_483_647;
 
 export function resolveWsMaxConnectionsPerUser(env: NodeJS.ProcessEnv = process.env): number {
   const raw = env.NETPULSE_WS_MAX_CONNECTIONS_PER_USER;
@@ -81,16 +83,22 @@ export async function wsRoutes(app: FastifyInstance, deps: WsRouteDeps = {}) {
     const ping = setInterval(() => {
       if (socket.readyState === socket.OPEN) socket.ping();
     }, pingIntervalMs);
-    const sessionTimer = setTimeout(
-      () => socket.close(WS_CLOSE_SESSION_EXPIRED, "session expired"),
-      Math.max(0, ticket.sessionExpiresAt - now().getTime())
-    );
+    // setTimeout overflows (and fires at once) past 2^31-1 ms, which a 30-day session exceeds; re-arm in slices.
+    let sessionTimer: ReturnType<typeof setTimeout> | null = null;
+    const armSessionTimer = () => {
+      const remaining = Math.max(0, ticket.sessionExpiresAt - now().getTime());
+      sessionTimer =
+        remaining > MAX_TIMER_MS
+          ? setTimeout(armSessionTimer, MAX_TIMER_MS)
+          : setTimeout(() => socket.close(WS_CLOSE_SESSION_EXPIRED, "session expired"), remaining);
+    };
+    armSessionTimer();
     let released = false;
     const cleanup = () => {
       if (released) return;
       released = true;
       clearInterval(ping);
-      clearTimeout(sessionTimer);
+      if (sessionTimer) clearTimeout(sessionTimer);
       unsubscribe();
       registry.release(ticket.userId);
     };

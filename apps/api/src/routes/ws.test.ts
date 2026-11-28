@@ -104,6 +104,18 @@ describe("GET /ws/devices", () => {
     four.socket.close();
   });
 
+  it("keeps a socket open when the session expires further out than a timer can count", async () => {
+    const thirtyDays = 30 * 24 * 3600_000;
+    const handle = await connect(`${base}?ticket=${issue("u1", "p1", thirtyDays)}`);
+    await waitFor(() => handle.frames.length === 1);
+    await new Promise((r) => setTimeout(r, 150));
+    expect(handle.socket.readyState).toBe(WebSocket.OPEN);
+    bus.publish(sample("p1", "d1"));
+    await waitFor(() => handle.frames.length === 2);
+    handle.socket.close();
+    await handle.closed;
+  });
+
   it("closes the socket when the issuing session expires", async () => {
     const handle = await connect(`${base}?ticket=${issue("u1", "p1", 100)}`);
     const closed = await handle.closed;

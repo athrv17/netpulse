@@ -75,7 +75,9 @@ export function DevicesClient({ initial, highlight = null, refreshMs = REFRESH_M
   const onSample = useCallback((event: DeviceSampleEvent) => {
     setData((current) => {
       const devices = applySampleEvent(current.devices, event);
-      return devices === current.devices ? current : { ...current, devices };
+      // A live frame proves the poller is running even if the page loaded while its heartbeat was stale.
+      if (devices === current.devices && current.poller === "ok") return current;
+      return { ...current, devices, poller: "ok" };
     });
   }, []);
   const stream = useDeviceStream({ enabled: live, onSample });
