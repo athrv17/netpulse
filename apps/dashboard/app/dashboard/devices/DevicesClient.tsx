@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useDeviceStream, type DeviceSampleEvent } from "@/lib/use-device-stream";
 import {
   buildDevicePayload,
   deviceStatus,
@@ -38,9 +39,21 @@ export function StatusDot({ device }: { device: Pick<DevicePublic, "enabled" | "
   );
 }
 
-type Props = { initial: DevicesResponse; highlight?: string | null; refreshMs?: number };
+type Props = { initial: DevicesResponse; highlight?: string | null; refreshMs?: number; live?: boolean };
 
-export function DevicesClient({ initial, highlight = null, refreshMs = REFRESH_MS }: Props) {
+/** Merge a live sample into the table row without waiting for the next full refresh. */
+export function applySampleEvent(devices: DevicePublic[], event: DeviceSampleEvent): DevicePublic[] {
+  let changed = false;
+  const next = devices.map((d) => {
+    if (d.id !== event.deviceId) return d;
+    if (d.last_sample_at && new Date(d.last_sample_at).getTime() > new Date(event.ts).getTime()) return d;
+    changed = true;
+    return { ...d, last_sample_at: event.ts, last_reachable: event.reachable, last_latency_ms: event.latencyMs, last_error: event.error };
+  });
+  return changed ? next : devices;
+}
+
+export function DevicesClient({ initial, highlight = null, refreshMs = REFRESH_MS, live = true }: Props) {
   const [data, setData] = useState(initial);
   const [draft, setDraft] = useState<DeviceFormDraft>(emptyDeviceDraft);
   const [editing, setEditing] = useState<string | null>(null);
@@ -59,12 +72,19 @@ export function DevicesClient({ initial, highlight = null, refreshMs = REFRESH_M
     const updated = (await deviceAction("GET")) as DevicesResponse;
     setData(updated);
   }
-  // Polling until the WebSocket feed lands in Phase 3.
+  const onSample = useCallback((event: DeviceSampleEvent) => {
+    setData((current) => {
+      const devices = applySampleEvent(current.devices, event);
+      return devices === current.devices ? current : { ...current, devices };
+    });
+  }, []);
+  const stream = useDeviceStream({ enabled: live, onSample });
+  // Poll only while the live feed is down; a healthy socket already pushes every sample.
   useEffect(() => {
-    if (refreshMs <= 0) return;
+    if (refreshMs <= 0 || stream === "live") return;
     const timer = setInterval(() => { deviceAction("GET").then((d) => setData(d as DevicesResponse)).catch(() => undefined); }, refreshMs);
     return () => clearInterval(timer);
-  }, [refreshMs]);
+  }, [refreshMs, stream]);
 
   function openForm(device?: DevicePublic) {
     setEditing(device?.id ?? null);
@@ -87,7 +107,7 @@ export function DevicesClient({ initial, highlight = null, refreshMs = REFRESH_M
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Devices</h1>
+        <h1 className="text-2xl font-semibold">Devices <span className="ml-2 align-middle text-xs font-normal text-muted-foreground" data-testid="stream-status">{stream === "live" ? "live" : stream === "connecting" ? "connecting…" : stream === "offline" ? "live feed offline, polling" : ""}</span></h1>
         <div className="flex gap-2">
           <button className={buttonClass} disabled={busy} onClick={() => run(refresh)}>Refresh</button>
           {data.canEdit && <button className={buttonClass} disabled={busy || (data.limit !== null && data.devices.length >= data.limit)} onClick={() => openForm()}>Add device</button>}

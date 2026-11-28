@@ -63,7 +63,23 @@ Two new condition types join the scheduled evaluator (`pnpm --filter api alert-r
 
 ## Dashboard
 
-`/dashboard/devices`: table with status dot (up / down / pending / disabled), type, host, latency, last seen; expand a row for a 24 h latency chart with unreachable periods shaded; interfaces panel; add/edit form with an SNMP version switch (community vs v3 fields); poll now, enable/disable, delete. Refreshes every 30 s until Phase 3 adds WebSocket updates.
+`/dashboard/devices`: table with status dot (up / down / pending / disabled), type, host, latency, last seen; expand a row for a 24 h latency chart with unreachable periods shaded; interfaces panel; add/edit form with an SNMP version switch (community vs v3 fields); poll now, enable/disable, delete. Rows update live over a WebSocket (below); the page falls back to a 30 s poll whenever the feed is offline.
+
+## Live updates (Phase 3)
+
+```
+browser ──POST /api/ws-ticket (Next route, forwards the HttpOnly session cookie)──▶ API POST /api/ws-ticket
+browser ◀── { ticket, url } ──
+browser ──GET ws(s)://api/ws/devices?ticket=…──▶ API: redeem ticket once, subscribe project ──▶ frames
+```
+
+- `insertDeviceSamples` publishes one `device.sample` event per stored row **after commit** on the process-wide `SampleEventBus` (`apps/api/src/lib/sample-events.ts`, in-memory `EventEmitter`; Phase 4 replaces it with Redis pub/sub so several API instances fan out the same events).
+- `POST /api/ws-ticket` (session + `X-Project-Id`, owners/editors/viewers alike) returns a single-use, 60 s ticket bound to the user, project and session expiry. The dashboard calls it through `app/api/ws-ticket/route.ts`, so the session cookie never reaches browser JavaScript.
+- `GET /ws/devices?ticket=…` upgrades, redeems the ticket, streams `{ type: "ready" }` then `device.sample` frames for that project, pings every 25 s, caps sockets per user (`NETPULSE_WS_MAX_CONNECTIONS_PER_USER`, default 5) and closes when the session expires. Close codes: `4401` invalid ticket, `4429` too many connections, `4440` session expired. The socket is receive-only; client frames are ignored.
+- Dashboard hook `lib/use-device-stream.ts` reconnects with exponential backoff (1 s to 30 s) and a fresh ticket each time; `DevicesClient` merges frames into the table, ignoring frames older than the row's `last_sample_at`.
+- Env: `NETPULSE_WS_ENABLED=false` disables both routes; `NETPULSE_WS_TICKET_TTL_MS`; dashboard `NEXT_PUBLIC_NETPULSE_WS_URL` when the browser reaches the API through a different host than the dashboard server (defaults to `API_URL` with `ws(s)://`). Reverse proxies must forward `Upgrade`/`Connection` headers on `/ws/`.
+
+Verify: run API + poller, open Devices in two tabs, click **Poll now** on a device; both tabs update without a fetch (Network tab shows one `101` WebSocket per tab).
 
 ## Local demo without hardware
 

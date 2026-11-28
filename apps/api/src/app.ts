@@ -1,6 +1,8 @@
 import { checkInManagementRoutes, checkInPingRoutes } from "./routes/checkins.js";
 import { deviceRoutes } from "./routes/devices.js";
 import { deviceIngestRoutes } from "./routes/device-ingest.js";
+import { wsEnabled, wsRoutes, wsTicketRoutes } from "./routes/ws.js";
+import websocket from "@fastify/websocket";
 import { redactSecrets } from "./lib/checkin-secrets.js";
 import { signupStatsRoutes } from "./routes/signup-stats.js";
 import cors, { type FastifyCorsOptionsDelegateCallback } from "@fastify/cors";
@@ -71,6 +73,23 @@ export async function createApp(): Promise<FastifyInstance> {
   };
 
   await app.register(cors, { delegator: corsDelegator });
+
+  if (wsEnabled()) {
+    // Live device updates. Auth happens inside the handler via a single-use ticket, so the
+    // upgrade itself is only IP rate limited.
+    await app.register(websocket, { options: { maxPayload: 16 * 1024 } });
+    await app.register(
+      async function wsScope(f) {
+        await f.register(rateLimit, {
+          max: rateLimitMaxApi(isTest),
+          timeWindow: RATE_LIMIT_WINDOW_MS,
+          keyGenerator: clientIpKeyGenerator,
+        });
+        await f.register(wsRoutes);
+      },
+      { prefix: "/ws" }
+    );
+  }
 
   await registerStripeWebhookIfConfigured(app, { isTest });
   await app.register(async function mcpScope(f) {
@@ -157,6 +176,7 @@ export async function createApp(): Promise<FastifyInstance> {
       await f.register(projectDashboardRoutes);
       await f.register(checkInManagementRoutes);
       await f.register(deviceRoutes);
+      await f.register(wsTicketRoutes);
       await f.register(briefRoutes);
       await f.register(mcpTokenRoutes);
       await f.register(billingRoutes);

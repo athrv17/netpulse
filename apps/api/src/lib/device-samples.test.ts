@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { insertDeviceSamples, latestPerDevice, queryDeviceSamples, resolveSampleWindow, truncateSampleError } from "./device-samples.js";
+import { InMemorySampleEventBus, type SampleEvent } from "./sample-events.js";
 
 const NOW = new Date("2026-11-28T10:00:00.000Z");
 
@@ -28,12 +29,18 @@ describe("latestPerDevice", () => {
 });
 
 describe("insertDeviceSamples", () => {
-  it("writes rows once and updates each device's last_* columns without moving backwards", async () => {
+  it("writes rows once, updates each device's last_* columns without moving backwards, and publishes after commit", async () => {
     const createMany = vi.fn(async ({ data }: { data: unknown[] }) => ({ count: data.length }));
     const updateMany = vi.fn(async () => ({ count: 1 }));
+    const findMany = vi.fn(async () => [{ id: "a", project_id: "p1" }, { id: "b", project_id: "p2" }]);
     const prisma = {
-      $transaction: async (fn: (tx: unknown) => Promise<number>) => fn({ deviceSample: { createMany }, device: { updateMany } }),
+      $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({ deviceSample: { createMany }, device: { updateMany, findMany } }),
     };
+    const bus = new InMemorySampleEventBus();
+    const p1Events: SampleEvent[] = [];
+    const p2Events: SampleEvent[] = [];
+    bus.subscribe("p1", (e) => p1Events.push(e));
+    bus.subscribe("p2", (e) => p2Events.push(e));
     const older = new Date(NOW.getTime() - 5000);
     const inserted = await insertDeviceSamples(
       prisma as never,
@@ -42,9 +49,13 @@ describe("insertDeviceSamples", () => {
         { deviceId: "a", ts: NOW, reachable: true, latencyMs: 3, uptimeSeconds: 42.9 },
         { deviceId: "b", reachable: false },
       ],
-      NOW
+      NOW,
+      bus
     );
     expect(inserted).toBe(3);
+    expect(p1Events).toHaveLength(2);
+    expect(p1Events[1]).toEqual({ type: "device.sample", projectId: "p1", deviceId: "a", ts: NOW.toISOString(), reachable: true, latencyMs: 3, packetLossPct: null, error: null });
+    expect(p2Events).toEqual([{ type: "device.sample", projectId: "p2", deviceId: "b", ts: NOW.toISOString(), reachable: false, latencyMs: null, packetLossPct: null, error: null }]);
     expect(createMany).toHaveBeenCalledWith(expect.objectContaining({ skipDuplicates: true }));
     const rows = (createMany.mock.calls as unknown as Array<[{ data: Array<Record<string, unknown>> }]>)[0]![0].data;
     expect(rows[1]!.uptime_seconds).toBe(42n);

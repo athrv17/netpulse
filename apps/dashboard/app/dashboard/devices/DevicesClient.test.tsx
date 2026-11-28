@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-const { action } = vi.hoisted(() => ({ action: vi.fn() }));
+const { action, stream } = vi.hoisted(() => ({ action: vi.fn(), stream: { status: "live" as string, onSample: null as null | ((e: unknown) => void) } }));
 vi.mock("./actions", () => ({ deviceAction: action }));
+vi.mock("@/lib/use-device-stream", () => ({
+  useDeviceStream: ({ onSample }: { onSample: (e: unknown) => void }) => { stream.onSample = onSample; return stream.status; },
+}));
 vi.mock("./DeviceSparkline", () => ({ DeviceSparkline: ({ deviceId }: { deviceId: string }) => <div data-testid="device-sparkline">chart:{deviceId}</div> }));
-import { DevicesClient } from "./DevicesClient";
+import { DevicesClient, applySampleEvent } from "./DevicesClient";
 import type { DevicePublic } from "@/lib/devices";
+import { act } from "@testing-library/react";
 
 const base: DevicePublic = {
   id: "11111111-1111-4111-8111-111111111111", name: "core-sw-01", host: "10.0.0.1", type: "SWITCH", snmp_version: "V2C", snmp_port: 161,
@@ -81,6 +85,24 @@ describe("Devices dashboard", () => {
     await waitFor(() => expect(action).toHaveBeenCalledWith("PATCH", base.id, "", { enabled: false }));
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(action).toHaveBeenCalledWith("DELETE", base.id));
+  });
+
+  it("applies live sample frames to the table and shows the feed status", () => {
+    render(<DevicesClient initial={{ devices: [base], canEdit: false, poller: "ok", limit: null }} refreshMs={0} />);
+    expect(screen.getByTestId("stream-status").textContent).toBe("live");
+    expect(screen.getByText("Up")).toBeTruthy();
+    act(() => stream.onSample!({ type: "device.sample", projectId: "p", deviceId: base.id, ts: "2026-11-28T11:00:00.000Z", reachable: false, latencyMs: null, packetLossPct: 100, error: "snmp: timeout" }));
+    expect(screen.getByText("Down")).toBeTruthy();
+    expect(screen.getByText("snmp: timeout")).toBeTruthy();
+    expect(screen.getByTestId("devices-up").textContent).toBe("0");
+  });
+
+  it("ignores stale frames older than the row and unknown devices", () => {
+    const stale = { type: "device.sample" as const, projectId: "p", deviceId: base.id, ts: "2026-11-28T09:00:00.000Z", reachable: false, latencyMs: null, packetLossPct: 100, error: null };
+    expect(applySampleEvent([base], stale)).toEqual([base]);
+    expect(applySampleEvent([base], { ...stale, deviceId: "nope" })).toEqual([base]);
+    const fresh = { ...stale, ts: "2026-11-28T12:00:00.000Z", latencyMs: 9 };
+    expect(applySampleEvent([base], fresh)[0]).toMatchObject({ last_reachable: false, last_latency_ms: 9, last_sample_at: fresh.ts });
   });
 
   it("lists interfaces from the latest SNMP walk", async () => {
