@@ -9,6 +9,8 @@ import { getSampleSink } from "./lib/sample-sink.js";
 import { getRedis, isRedisConfigured } from "./lib/redis.js";
 import { setWsTicketStore } from "./lib/ws-tickets.js";
 import { RedisWsTicketStore } from "./lib/ws-tickets-redis.js";
+import { setIncidentSummaryCache } from "./lib/incident-summary.js";
+import { RedisIncidentSummaryCache } from "./lib/incident-summary-redis.js";
 import websocket from "@fastify/websocket";
 import { redactSecrets } from "./lib/checkin-secrets.js";
 import { signupStatsRoutes } from "./routes/signup-stats.js";
@@ -89,7 +91,11 @@ export async function createApp(): Promise<FastifyInstance> {
 
   if (wsEnabled()) {
     // Behind a load balancer the ticket issued by one instance is redeemed on another.
-    if (!isTest && isRedisConfigured()) setWsTicketStore(new RedisWsTicketStore(getRedis()));
+    if (!isTest && isRedisConfigured()) {
+      setWsTicketStore(new RedisWsTicketStore(getRedis()));
+      // Incident summaries are cached across instances too, so a second click on another instance is free.
+      setIncidentSummaryCache(new RedisIncidentSummaryCache(getRedis()));
+    }
     // The poller and other API instances publish through Postgres NOTIFY; this instance LISTENs and
     // fans out to its sockets. Tests keep the in-memory bus.
     if (resolveSampleBusKind() === "postgres") {

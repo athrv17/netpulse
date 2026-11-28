@@ -62,7 +62,7 @@ Rows land in `Anomaly` with a deterministic id derived from (project, device, ki
 
 ## 3. Incident summaries
 
-`POST /api/ai/incident-summary { windowMinutes }` gathers anomalies, alert events and currently unreachable devices for the window, renders a plain-text digest (device names and hosts only, PII-scrubbed, no ids or secrets) and asks the model for **Impact / Timeline / Likely cause / Next steps** in ≤ 200 words, citing devices by name. Results are cached per project + window for 10 minutes. When the window is empty no model call is made. The "Summarise incident" button on the anomalies page shows the result split into its sections. Audit action `ai.incident_summary`.
+`POST /api/ai/incident-summary { windowMinutes }` gathers anomalies, alert events and currently unreachable devices for the window, renders a plain-text digest (device names and hosts only, PII-scrubbed, no ids or secrets) and asks the model for **Impact / Timeline / Likely cause / Next steps** in ≤ 200 words, citing devices by name. Results are cached per project + window for 10 minutes, in Redis when `REDIS_URL` is set so the cache is shared by every API instance behind the load balancer (found by clicking twice behind Nginx and landing on two instances), in memory otherwise. When the window is empty no model call is made. The "Summarise incident" button on the anomalies page shows the result split into its sections. Audit action `ai.incident_summary`.
 
 ## Verification (2026-11-28, Ollama 0.40, qwen2.5:7b on an NVIDIA T550 4 GB)
 

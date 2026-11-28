@@ -39,4 +39,4 @@ export async function closeSharedRedis(): Promise<void> {
   }
 }
 
-export type RedisLike = Pick<Redis, "xadd" | "xgroup" | "xreadgroup" | "xack" | "xpending" | "xclaim" | "xlen" | "set" | "eval" | "ping" | "quit">;
+export type RedisLike = Pick<Redis, "xadd" | "xgroup" | "xreadgroup" | "xack" | "xpending" | "xclaim" | "xlen" | "set" | "get" | "del" | "eval" | "ping" | "quit">;

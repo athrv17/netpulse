@@ -112,11 +112,50 @@ export type IncidentSummaryResult = {
   counts: { anomalies: number; alerts: number; unreachable: number };
 };
 
-type CacheEntry = { expiresAt: number; result: IncidentSummaryResult };
-const cache = new Map<string, CacheEntry>();
+/**
+ * Cache shared by every API instance behind the load balancer. With one in-memory Map per process,
+ * two clicks that land on two instances both pay for a model call; `RedisIncidentSummaryCache` fixes that.
+ */
+export interface IncidentSummaryCache {
+  get(key: string, now: Date): Promise<IncidentSummaryResult | null>;
+  set(key: string, result: IncidentSummaryResult, ttlMs: number, now: Date): Promise<void>;
+  clear(): Promise<void>;
+}
 
+type CacheEntry = { expiresAt: number; result: IncidentSummaryResult };
+
+export class InMemoryIncidentSummaryCache implements IncidentSummaryCache {
+  private readonly entries = new Map<string, CacheEntry>();
+  async get(key: string, now: Date): Promise<IncidentSummaryResult | null> {
+    const hit = this.entries.get(key);
+    if (!hit) return null;
+    if (hit.expiresAt <= now.getTime()) {
+      this.entries.delete(key);
+      return null;
+    }
+    return hit.result;
+  }
+  async set(key: string, result: IncidentSummaryResult, ttlMs: number, now: Date): Promise<void> {
+    this.entries.set(key, { expiresAt: now.getTime() + ttlMs, result });
+  }
+  async clear(): Promise<void> {
+    this.entries.clear();
+  }
+}
+
+let cache: IncidentSummaryCache = new InMemoryIncidentSummaryCache();
+
+export function setIncidentSummaryCache(next: IncidentSummaryCache): void {
+  cache = next;
+}
+
+export function getIncidentSummaryCache(): IncidentSummaryCache {
+  return cache;
+}
+
+/** Tests: back to an empty in-memory cache. */
 export function resetIncidentSummaryCache(): void {
-  cache.clear();
+  cache = new InMemoryIncidentSummaryCache();
 }
 
 export async function generateIncidentSummary(
@@ -127,8 +166,8 @@ export async function generateIncidentSummary(
 ): Promise<IncidentSummaryResult> {
   const windowMinutes = clampIncidentWindow(input.windowMinutes);
   const key = `${input.projectId}:${windowMinutes}`;
-  const hit = cache.get(key);
-  if (hit && hit.expiresAt > now.getTime()) return { ...hit.result, cached: true };
+  const hit = await cache.get(key, now).catch(() => null);
+  if (hit) return { ...hit, cached: true };
 
   const ctx = await buildIncidentContext(prisma, input.projectId, windowMinutes, now);
   const counts = { anomalies: ctx.anomalies.length, alerts: ctx.alerts.length, unreachable: ctx.unreachable.length };
@@ -152,6 +191,6 @@ export async function generateIncidentSummary(
     });
     result = { summary: text.trim(), windowMinutes, generatedAt: now.toISOString(), cached: false, usedModel: true, counts };
   }
-  cache.set(key, { expiresAt: now.getTime() + INCIDENT_SUMMARY_CACHE_TTL_MS, result });
+  await cache.set(key, result, INCIDENT_SUMMARY_CACHE_TTL_MS, now).catch(() => undefined);
   return result;
 }
