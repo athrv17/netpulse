@@ -71,3 +71,9 @@ export function canArchiveOrganization(role: OrgRole | null): boolean {
 export function canArchiveProject(role: OrgRole | null): boolean {
   return role === OrgRole.OWNER;
 }
+
+/** Create / edit / delete monitored network devices. */
+export function canManageDevices(role: OrgRole | null): boolean {
+  if (role === null) return false;
+  return role === OrgRole.OWNER || role === OrgRole.EDITOR;
+}

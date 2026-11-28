@@ -14,6 +14,7 @@ export type RetentionSweepResult = {
   sessionsDeleted: number;
   errorGroupsDeleted: number;
   sourceMapsDeleted: number;
+  deviceSamplesDeleted: number;
 };
 
 export type RetentionSweepOptions = {
@@ -80,6 +81,7 @@ async function retainProject(
   sess: number;
   eg: number;
   maps: number;
+  deviceSamples: number;
 }> {
   const effectiveTier = effectivePlanTierForLimits(
     project.organization.plan_tier,
@@ -101,6 +103,7 @@ async function retainProject(
     const evWhere = { project_id: projectId, created_at: { lt: cutoff } };
     const sessWhere = { project_id: projectId, ended_at: { lt: cutoff } };
     const egWhere = { project_id: projectId, last_seen: { lt: cutoff } };
+    const deviceSampleWhere = { ts: { lt: cutoff }, device: { project_id: projectId } };
 
     const occOld = dryRun
       ? null
@@ -133,6 +136,9 @@ async function retainProject(
     const eg = dryRun
       ? { count: await tx.errorGroup.count({ where: egWhere }) }
       : await tx.errorGroup.deleteMany({ where: egWhere });
+    const deviceSamples = dryRun
+      ? { count: await tx.deviceSample.count({ where: deviceSampleWhere }) }
+      : await tx.deviceSample.deleteMany({ where: deviceSampleWhere });
 
     // Keep maps for releases that still have in-window errors (ErrorGroup.last_seen),
     // even when the map was uploaded before the retention cutoff.
@@ -186,6 +192,7 @@ async function retainProject(
       sess: sess.count,
       eg: eg.count,
       maps: mapsCount,
+      deviceSamples: deviceSamples.count,
     };
   });
 }
@@ -210,6 +217,7 @@ export async function runRetentionSweep(
   let sessionsDeleted = 0;
   let errorGroupsDeleted = 0;
   let sourceMapsDeleted = 0;
+  let deviceSamplesDeleted = 0;
   let projectsProcessed = 0;
   let projectsFailed = 0;
   let cursorId: string | undefined;
@@ -229,6 +237,7 @@ export async function runRetentionSweep(
         sessionsDeleted += r.sess;
         errorGroupsDeleted += r.eg;
         sourceMapsDeleted += r.maps;
+        deviceSamplesDeleted += r.deviceSamples;
       } catch (err) {
         projectsFailed += 1;
         console.error(
@@ -254,5 +263,6 @@ export async function runRetentionSweep(
     sessionsDeleted,
     errorGroupsDeleted,
     sourceMapsDeleted,
+    deviceSamplesDeleted,
   };
 }

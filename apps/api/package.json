@@ -17,6 +17,7 @@
     "checkin-reencrypt": "tsx src/jobs/run-checkin-reencrypt.ts",
     "brief-worker": "tsx src/jobs/run-brief-worker.ts",
     "alert-webhook-worker": "tsx src/jobs/run-alert-webhook-worker.ts",
+    "device-poller": "tsx src/jobs/run-device-poller.ts",
     "seed:dev-api-key": "tsx scripts/seed-dev-api-key.ts"
   },
   "dependencies": {
@@ -29,11 +30,13 @@
     "@sentry/node": "^10.66.0",
     "cron-parser": "^5.4.0",
     "fastify": "^5.12.6",
+    "net-snmp": "^3",
     "prisma": "^6.19.3",
     "stripe": "^22.0.2",
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@types/net-snmp": "^3.23.0",
     "@types/node": "^22.9.0",
     "cross-env": "7",
     "tsx": "^4.19.2",

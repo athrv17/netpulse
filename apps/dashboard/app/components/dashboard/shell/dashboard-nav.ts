@@ -9,6 +9,7 @@ import {
   LayoutList,
   Footprints,
   Radio,
+  Router,
   Search,
   Settings,
   Siren,
@@ -26,6 +27,7 @@ export type DashboardNavItem = {
 
 export type DashboardNavIcon =
   | "overview"
+  | "devices"
   | "search"
   | "issues"
   | "events"
@@ -47,6 +49,7 @@ export type SidebarNavItem = DashboardNavItem & {
 
 export const DASHBOARD_NAV: SidebarNavItem[] = [
   { href: "/dashboard/overview", label: "Overview", enabled: true, icon: "overview" },
+  { href: "/dashboard/devices", label: "Devices", enabled: true, icon: "devices" },
   { href: "/dashboard/errors", label: "Issues", enabled: true, icon: "issues" },
   { href: "/dashboard/events", label: "Events", enabled: true, icon: "events" },
   { href: "/dashboard/sessions", label: "Sessions", enabled: true, icon: "sessions" },
@@ -72,6 +75,7 @@ export const SETTINGS_NAV: SidebarNavItem = {
 
 export const NAV_ICONS: Record<DashboardNavIcon, LucideIcon> = {
   overview: LayoutDashboard,
+  devices: Router,
   search: Search,
   issues: TriangleAlert,
   events: Zap,

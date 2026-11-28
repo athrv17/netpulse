@@ -282,6 +282,7 @@ model Project {
   webhook_deliveries AlertWebhookDelivery[]
   source_map_artifacts SourceMapArtifact[]
   brief_acknowledgements BriefAcknowledgement[]
+  devices         Device[]
 
   @@unique([organization_id, slug])
   @@index([organization_id])
@@ -1033,4 +1034,73 @@ model McpRateBucket {
   key String @id
   window_start DateTime
   count Int
+}
+
+/// NetPulse device monitoring (Phase 2). See docs/DEVICES.md.
+enum DeviceType {
+  SWITCH
+  AP
+  SERVER
+}
+
+enum SnmpVersion {
+  V1
+  V2C
+  V3
+}
+
+model Device {
+  id                    String       @id @default(uuid())
+  project_id            String       @map("project_id")
+  project               Project      @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  name                  String
+  /// IP address or DNS name.
+  host                  String
+  snmp_version          SnmpVersion  @default(V2C) @map("snmp_version")
+  snmp_port             Int          @default(161) @map("snmp_port")
+  /// AES-256-GCM via lib/checkin-secrets.ts encryptSecret (same key as check-ins).
+  /// v1/v2c: community string. v3: JSON {user, level, authProtocol, authKey, privProtocol, privKey}.
+  snmp_secret_encrypted String       @map("snmp_secret_encrypted")
+  type                  DeviceType
+  enabled               Boolean      @default(true)
+  poll_interval_seconds Int          @default(30) @map("poll_interval_seconds")
+  /// TCP port used by the latency probe (null = type default).
+  latency_tcp_port      Int?         @map("latency_tcp_port")
+  /// Poller scheduling (lease pattern, see lib/device-poller.ts).
+  next_poll_at          DateTime?    @map("next_poll_at")
+  lease_owner           String?      @map("lease_owner")
+  lease_expires_at      DateTime?    @map("lease_expires_at")
+  /// Denormalised last state for cheap table rendering.
+  last_sample_at        DateTime?    @map("last_sample_at")
+  last_reachable        Boolean?     @map("last_reachable")
+  last_latency_ms       Float?       @map("last_latency_ms")
+  last_error            String?      @map("last_error")
+  created_at            DateTime     @default(now()) @map("created_at")
+  updated_at            DateTime     @updatedAt @map("updated_at")
+  deleted_at            DateTime?    @map("deleted_at")
+  samples               DeviceSample[]
+
+  @@unique([project_id, host, snmp_port])
+  @@index([project_id, deleted_at])
+  @@index([enabled, next_poll_at])
+}
+
+model DeviceSample {
+  id              BigInt   @id @default(autoincrement())
+  device_id       String   @map("device_id")
+  device          Device   @relation(fields: [device_id], references: [id], onDelete: Cascade)
+  ts              DateTime @default(now())
+  reachable       Boolean
+  /// sysUpTime is TimeTicks (1/100 s); stored as whole seconds.
+  uptime_seconds  BigInt?  @map("uptime_seconds")
+  /// { "<ifIndex>": "up" | "down" | ... }
+  if_oper_status  Json?    @map("if_oper_status")
+  latency_ms      Float?   @map("latency_ms")
+  packet_loss_pct Float?   @map("packet_loss_pct")
+  /// SNMP timeout / auth failure text, truncated to 200 chars.
+  error           String?
+
+  @@unique([device_id, ts])
+  @@index([device_id, ts(sort: Desc)])
+  @@index([ts])
 }

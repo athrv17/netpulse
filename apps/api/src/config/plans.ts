@@ -6,6 +6,8 @@ export type PlanLimits = {
   /** Max ingest units per calendar month (event POST = 1, batch item = 1, error = 1, session = 1). */
   monthlyIngestUnits: number;
   maxCheckInMonitorsPerProject: number;
+  /** Monitored network devices (Device rows, soft-deleted excluded) per project. */
+  maxDevicesPerProject: number;
   /** Sustained requests/sec per project (burst can be higher with token bucket). */
   maxIngestRps: number;
   /** Distinct `app` strings allowed per project (SDK `app` field). */
@@ -23,6 +25,7 @@ export type PlanLimits = {
 export const PLAN_LIMITS: Record<"FREE" | "PRO" | "BUSINESS", PlanLimits> = {
   FREE: {
     maxCheckInMonitorsPerProject: 5,
+    maxDevicesPerProject: 25,
     monthlyIngestUnits: 250_000,
     maxIngestRps: 20,
     maxAppsPerProject: 5,
@@ -33,6 +36,7 @@ export const PLAN_LIMITS: Record<"FREE" | "PRO" | "BUSINESS", PlanLimits> = {
   },
   PRO: {
     maxCheckInMonitorsPerProject: 50,
+    maxDevicesPerProject: 250,
     monthlyIngestUnits: 5_000_000,
     maxIngestRps: 100,
     maxAppsPerProject: 50,
@@ -43,6 +47,7 @@ export const PLAN_LIMITS: Record<"FREE" | "PRO" | "BUSINESS", PlanLimits> = {
   },
   BUSINESS: {
     maxCheckInMonitorsPerProject: 500,
+    maxDevicesPerProject: 2_500,
     monthlyIngestUnits: 50_000_000,
     maxIngestRps: 500,
     maxAppsPerProject: 500,

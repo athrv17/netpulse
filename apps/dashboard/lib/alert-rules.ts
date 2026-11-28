@@ -30,7 +30,9 @@ export type AlertConditionType =
   | "AFFECTED_USERS"
   | "QUOTA_PERCENT"
   | "NO_EVENTS"
-  | "HEARTBEAT";
+  | "HEARTBEAT"
+  | "DEVICE_UNREACHABLE"
+  | "DEVICE_LATENCY";
 
 export type ErrorCountCondition = {
   type: "ERROR_COUNT";
@@ -85,6 +87,20 @@ export type HeartbeatCondition = {
   environment: string | null;
 };
 
+export type DeviceUnreachableCondition = {
+  type: "DEVICE_UNREACHABLE";
+  deviceIds: string[] | null;
+  consecutiveSamples: number;
+};
+
+export type DeviceLatencyCondition = {
+  type: "DEVICE_LATENCY";
+  deviceIds: string[] | null;
+  thresholdMs: number;
+  windowMinutes: number;
+  aggregate: "avg" | "p95";
+};
+
 export type AlertRuleCondition =
   | ErrorCountCondition
   | ErrorRateCondition
@@ -93,7 +109,9 @@ export type AlertRuleCondition =
   | AffectedUsersCondition
   | QuotaPercentCondition
   | NoEventsCondition
-  | HeartbeatCondition;
+  | HeartbeatCondition
+  | DeviceUnreachableCondition
+  | DeviceLatencyCondition;
 
 export type AlertRuleRow = {
   id: string;
@@ -384,6 +402,10 @@ export function conditionTypeLabel(type: AlertConditionType): string {
       return "No events (heartbeat)";
     case "HEARTBEAT":
       return "Heartbeat";
+    case "DEVICE_UNREACHABLE":
+      return "Device unreachable";
+    case "DEVICE_LATENCY":
+      return "Device latency";
     default: {
       const _exhaustive: never = type;
       return _exhaustive;
@@ -425,6 +447,14 @@ function formatConditionSummary(c: AlertRuleCondition): string {
     case "HEARTBEAT": {
       const env = c.environment ? ` in ${c.environment}` : "";
       return `no telemetry / ${c.windowMinutes}m${env}`;
+    }
+    case "DEVICE_UNREACHABLE": {
+      const scope = c.deviceIds ? `${c.deviceIds.length} device${c.deviceIds.length === 1 ? "" : "s"}` : "any device";
+      return `${scope} unreachable for ${c.consecutiveSamples} poll${c.consecutiveSamples === 1 ? "" : "s"}`;
+    }
+    case "DEVICE_LATENCY": {
+      const scope = c.deviceIds ? `${c.deviceIds.length} device${c.deviceIds.length === 1 ? "" : "s"}` : "any device";
+      return `${scope} ${c.aggregate} latency ≥ ${c.thresholdMs} ms / ${c.windowMinutes}m`;
     }
     default: {
       const _exhaustive: never = c;

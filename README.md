@@ -2,14 +2,14 @@
 
 Self-hosted network device monitoring. NetPulse polls switches, access points, and servers over SNMP, evaluates alert rules against what it sees, delivers alerts to webhooks, and shows everything on a live multi-tenant dashboard.
 
-> Status: Phase 1 (platform foundation) is complete. Device monitoring, live updates, horizontal-scale ingestion, and the AI assistant are tracked in the [roadmap](#roadmap) and specified in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
+> Status: Phases 1 and 2 are complete (platform foundation, SNMP device monitoring). Live updates, horizontal-scale ingestion, and the AI assistant are tracked in the [roadmap](#roadmap) and specified in [docs/NETPULSE-PLAN.md](docs/NETPULSE-PLAN.md).
 
 ## What is in the box
 
 | Piece | Path | Notes |
 |---|---|---|
-| API | `apps/api` | Fastify 5 + Prisma 6 on PostgreSQL 16. Ingest endpoints, org/project/API-key multi-tenancy, OWNER/EDITOR/VIEWER roles, alert rules, Postgres-backed webhook delivery queue, retention job, read-only MCP server. |
-| Dashboard | `apps/dashboard` | Next.js 15 (App Router) with Tailwind, SWR and Recharts. Overview, errors, events, sessions, check-ins, alerts, settings. |
+| API | `apps/api` | Fastify 5 + Prisma 6 on PostgreSQL 16. SNMP device poller, device and sample routes, ingest endpoints, org/project/API-key multi-tenancy, OWNER/EDITOR/VIEWER roles, alert rules, Postgres-backed webhook delivery queue, retention job, read-only MCP server. See [docs/DEVICES.md](docs/DEVICES.md). |
+| Dashboard | `apps/dashboard` | Next.js 15 (App Router) with Tailwind, SWR and Recharts. Devices, overview, errors, events, sessions, check-ins, alerts, settings. |
 | SDKs | `packages/telemetry-core`, `packages/telemetry-node` | `@netpulse/core` (browser / framework-agnostic) and `@netpulse/node` for remote agents. |
 | Self-host | `selfhost/`, `Dockerfile`, `docker-compose.yml` | Docker images for API and dashboard; compose file for local Postgres. |
 
@@ -52,6 +52,7 @@ pnpm test                               # API + dashboard + SDK unit tests (no D
 pnpm --filter api retention             # prune old data per project retention
 pnpm --filter api alert-rules-evaluator # evaluate scheduled alert conditions once
 pnpm --filter api alert-webhook-worker  # drain the webhook delivery queue
+pnpm --filter api device-poller         # poll SNMP devices (add -- --once for a single tick)
 pnpm db:studio                          # Prisma Studio
 ```
 
@@ -74,7 +75,7 @@ All platform settings use the `NETPULSE_*` prefix (dashboard browser settings us
 ## Roadmap
 
 1. **Phase 1 — Platform foundation** (done): multi-tenant API and dashboard, `@netpulse/*` packages, `NETPULSE_*` configuration, hosted-cloud marketing and billing removed.
-2. **Phase 2 — SNMP device monitoring**: `Device` and `DeviceSample` models, lease-based poller, device CRUD, `DEVICE_UNREACHABLE` / `DEVICE_LATENCY` alert conditions, devices dashboard, sample retention.
+2. **Phase 2 — SNMP device monitoring** (done): `Device` and `DeviceSample` models, lease-based poller, device CRUD, `DEVICE_UNREACHABLE` / `DEVICE_LATENCY` alert conditions, devices dashboard, sample retention.
 3. **Phase 3 — Live updates**: WebSocket endpoint on the API with ticket-based auth; dashboard devices page subscribes instead of polling.
 4. **Phase 4 — Horizontal scale**: Redis Streams ingest with consumer-group writers, Redis pub/sub fan-out across two API instances behind Nginx, k6 load test with 10k simulated devices.
 5. **Phase 5 — AI assistant**: natural-language queries over device and error telemetry, z-score anomaly detection, generated incident summaries.

@@ -12,16 +12,21 @@
  * Evaluation paths:
  * - Ingest-triggered (`maybeEvaluateAlertRules`) for error-driven conditions.
  * - Scheduled (`runScheduledAlertRuleEvaluation`) for conditions that are not
- *   naturally ingest-triggered (HEARTBEAT, NO_EVENTS, SESSION_DROP, QUOTA_PERCENT).
+ *   naturally ingest-triggered (HEARTBEAT, NO_EVENTS, SESSION_DROP, QUOTA_PERCENT,
+ *   DEVICE_UNREACHABLE, DEVICE_LATENCY). The device poller may also call
+ *   `evaluateAlertRulesForProject` when a device flips reachability.
  * Both paths share the same AND evaluator, last_fired_at cooldown claim, and delivery boundary.
  */
 import { randomUUID } from "node:crypto";
-import type { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import {
   fireProjectAlert,
   type AlertFireDestinations,
 } from "./alert-dispatch.js";
+
+/** DEVICE_* conditions: max device ids one rule may pin. */
+export const MAX_DEVICE_IDS_PER_CONDITION = 50;
 
 export const MAX_ALERT_RULES = 20;
 export const MAX_CONDITIONS_PER_RULE = 8;
@@ -128,6 +133,23 @@ export type HeartbeatCondition = {
   environment: string | null;
 };
 
+export type DeviceUnreachableCondition = {
+  type: "DEVICE_UNREACHABLE";
+  /** Device ids to watch; null = any enabled device in the project. */
+  deviceIds: string[] | null;
+  /** Fire when the last N samples of a device were all unreachable (1-20). */
+  consecutiveSamples: number;
+};
+
+export type DeviceLatencyCondition = {
+  type: "DEVICE_LATENCY";
+  deviceIds: string[] | null;
+  /** Fire when the window aggregate of latency_ms is at or above this. */
+  thresholdMs: number;
+  windowMinutes: number;
+  aggregate: "avg" | "p95";
+};
+
 /** Discriminated condition union — add kinds as evaluators ship. */
 export type AlertRuleCondition =
   | ErrorCountCondition
@@ -137,7 +159,9 @@ export type AlertRuleCondition =
   | AffectedUsersCondition
   | QuotaPercentCondition
   | NoEventsCondition
-  | HeartbeatCondition;
+  | HeartbeatCondition
+  | DeviceUnreachableCondition
+  | DeviceLatencyCondition;
 
 export type AlertRuleConditionType = AlertRuleCondition["type"];
 
@@ -156,6 +180,8 @@ export const SCHEDULED_CONDITION_TYPES = new Set<AlertRuleConditionType>([
   "SESSION_DROP",
   "QUOTA_PERCENT",
   "ERROR_RATE",
+  "DEVICE_UNREACHABLE",
+  "DEVICE_LATENCY",
 ]);
 
 export type AlertRulePublic = {
@@ -223,6 +249,28 @@ const heartbeatConditionSchema = z.object({
   environment: environmentSchema,
 });
 
+const deviceIdsSchema = z
+  .array(z.string().uuid())
+  .min(1)
+  .max(MAX_DEVICE_IDS_PER_CONDITION)
+  .nullable()
+  .optional()
+  .transform((v) => (v === undefined || v === null ? null : [...new Set(v)]));
+
+const deviceUnreachableConditionSchema = z.object({
+  type: z.literal("DEVICE_UNREACHABLE"),
+  deviceIds: deviceIdsSchema,
+  consecutiveSamples: z.number().int().min(1).max(20).optional().default(2),
+});
+
+const deviceLatencyConditionSchema = z.object({
+  type: z.literal("DEVICE_LATENCY"),
+  deviceIds: deviceIdsSchema,
+  thresholdMs: z.number().min(1).max(600_000),
+  windowMinutes: windowMinutesSchema,
+  aggregate: z.enum(["avg", "p95"]).optional().default("avg"),
+});
+
 const conditionSchema = z.discriminatedUnion("type", [
   errorCountConditionSchema,
   errorRateConditionSchema,
@@ -232,6 +280,8 @@ const conditionSchema = z.discriminatedUnion("type", [
   quotaPercentConditionSchema,
   noEventsConditionSchema,
   heartbeatConditionSchema,
+  deviceUnreachableConditionSchema,
+  deviceLatencyConditionSchema,
 ]);
 
 const conditionsSchema = z
@@ -347,11 +397,47 @@ function normalizeCondition(
         windowMinutes: c.windowMinutes,
         environment: c.environment ?? null,
       };
+    case "DEVICE_UNREACHABLE":
+      return {
+        type: "DEVICE_UNREACHABLE",
+        deviceIds: c.deviceIds,
+        consecutiveSamples: c.consecutiveSamples,
+      };
+    case "DEVICE_LATENCY":
+      return {
+        type: "DEVICE_LATENCY",
+        deviceIds: c.deviceIds,
+        thresholdMs: c.thresholdMs,
+        windowMinutes: c.windowMinutes,
+        aggregate: c.aggregate,
+      };
     default: {
       const _exhaustive: never = c;
       return _exhaustive;
     }
   }
+}
+
+/** Device ids pinned by DEVICE_* conditions must belong to the project (and not be deleted). */
+export async function assertConditionDeviceIdsBelongToProject(
+  prisma: PrismaClient | Prisma.TransactionClient,
+  projectId: string,
+  conditions: AlertRuleCondition[]
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const ids = new Set<string>();
+  for (const c of conditions) {
+    if ((c.type === "DEVICE_UNREACHABLE" || c.type === "DEVICE_LATENCY") && c.deviceIds) {
+      for (const id of c.deviceIds) ids.add(id);
+    }
+  }
+  if (ids.size === 0) return { ok: true };
+  const found = await prisma.device.count({
+    where: { project_id: projectId, deleted_at: null, id: { in: [...ids] } },
+  });
+  if (found !== ids.size) {
+    return { ok: false, error: "One or more devices were not found" };
+  }
+  return { ok: true };
 }
 
 /**
@@ -483,6 +569,14 @@ export async function createAlertRule(
   }
 
   const conditions = parsed.data.conditions.map(normalizeCondition);
+  const deviceCheck = await assertConditionDeviceIdsBelongToProject(
+    prisma,
+    projectId,
+    conditions
+  );
+  if (!deviceCheck.ok) {
+    return { ok: false, error: deviceCheck.error, status: 400 };
+  }
 
   try {
     const row = await prisma.$transaction(
@@ -574,7 +668,16 @@ export async function updateAlertRule(
     data.cooldown_minutes = parsed.data.cooldownMinutes;
   }
   if (parsed.data.conditions !== undefined) {
-    data.conditions = parsed.data.conditions.map(normalizeCondition);
+    const conditions = parsed.data.conditions.map(normalizeCondition);
+    const deviceCheck = await assertConditionDeviceIdsBelongToProject(
+      prisma,
+      projectId,
+      conditions
+    );
+    if (!deviceCheck.ok) {
+      return { ok: false, error: deviceCheck.error, status: 400 };
+    }
+    data.conditions = conditions;
   }
   if (parsed.data.destinationIds !== undefined) {
     data.destination_ids = parsed.data.destinationIds;
@@ -722,9 +825,11 @@ type ConditionEvalResult =
   | {
       ok: true;
       summary: string;
-      hrefHint?: "errors" | "sessions" | "billing" | "overview" | "events";
+      hrefHint?: "errors" | "sessions" | "billing" | "overview" | "events" | "devices";
       /** Set with hrefHint "events" so the alert link opens that event name. */
       eventName?: string;
+      /** Set with hrefHint "devices" so the alert link highlights that device. */
+      deviceId?: string;
     }
   | { ok: false };
 
@@ -969,6 +1074,103 @@ async function evaluateHeartbeatCondition(
   };
 }
 
+type DeviceScopeRow = { id: string; name: string };
+
+async function deviceScope(
+  prisma: PrismaClient,
+  projectId: string,
+  deviceIds: string[] | null
+): Promise<DeviceScopeRow[]> {
+  return prisma.device.findMany({
+    where: {
+      project_id: projectId,
+      deleted_at: null,
+      ...(deviceIds ? { id: { in: deviceIds } } : { enabled: true }),
+    },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
+
+function deviceListLabel(names: string[]): string {
+  if (names.length <= 3) return names.join(", ");
+  return `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
+}
+
+/** Fires when a device's last N samples (newest first) were all unreachable. */
+async function evaluateDeviceUnreachableCondition(
+  prisma: PrismaClient,
+  projectId: string,
+  condition: DeviceUnreachableCondition
+): Promise<ConditionEvalResult> {
+  const devices = await deviceScope(prisma, projectId, condition.deviceIds);
+  if (devices.length === 0) return { ok: false };
+  const down: DeviceScopeRow[] = [];
+  for (const device of devices) {
+    const recent = await prisma.deviceSample.findMany({
+      where: { device_id: device.id },
+      orderBy: { ts: "desc" },
+      take: condition.consecutiveSamples,
+      select: { reachable: true },
+    });
+    if (recent.length === condition.consecutiveSamples && recent.every((s) => !s.reachable)) {
+      down.push(device);
+    }
+  }
+  if (down.length === 0) return { ok: false };
+  const n = condition.consecutiveSamples;
+  return {
+    ok: true,
+    hrefHint: "devices",
+    deviceId: down[0]!.id,
+    summary: `${deviceListLabel(down.map((d) => d.name))} unreachable for ${n} consecutive poll${n === 1 ? "" : "s"}`,
+  };
+}
+
+type LatencyAggRow = { device_id: string; value: number | null };
+
+/** Fires when the avg / p95 latency of a device in the window is at or above the threshold. */
+async function evaluateDeviceLatencyCondition(
+  prisma: PrismaClient,
+  projectId: string,
+  condition: DeviceLatencyCondition
+): Promise<ConditionEvalResult> {
+  const devices = await deviceScope(prisma, projectId, condition.deviceIds);
+  if (devices.length === 0) return { ok: false };
+  const since = windowSince(condition.windowMinutes);
+  const ids = devices.map((d) => d.id);
+  const rows =
+    condition.aggregate === "p95"
+      ? await prisma.$queryRaw<LatencyAggRow[]>`
+          SELECT "device_id", percentile_cont(0.95) WITHIN GROUP (ORDER BY "latency_ms") AS value
+          FROM "DeviceSample"
+          WHERE "device_id" IN (${Prisma.join(ids)}) AND "ts" >= ${since} AND "latency_ms" IS NOT NULL
+          GROUP BY "device_id"
+        `
+      : await prisma.$queryRaw<LatencyAggRow[]>`
+          SELECT "device_id", avg("latency_ms") AS value
+          FROM "DeviceSample"
+          WHERE "device_id" IN (${Prisma.join(ids)}) AND "ts" >= ${since} AND "latency_ms" IS NOT NULL
+          GROUP BY "device_id"
+        `;
+  const byId = new Map(devices.map((d) => [d.id, d] as const));
+  const slow: Array<{ device: DeviceScopeRow; value: number }> = [];
+  for (const row of rows) {
+    const value = row.value === null ? null : Number(row.value);
+    const device = byId.get(row.device_id);
+    if (device && value !== null && value >= condition.thresholdMs) slow.push({ device, value });
+  }
+  if (slow.length === 0) return { ok: false };
+  slow.sort((a, b) => b.value - a.value);
+  const worst = slow[0]!;
+  return {
+    ok: true,
+    hrefHint: "devices",
+    deviceId: worst.device.id,
+    summary: `${deviceListLabel(slow.map((s) => s.device.name))} ${condition.aggregate} latency ${Math.round(worst.value)} ms >= ${condition.thresholdMs} ms over the last ${formatWindow(condition.windowMinutes)}`,
+  };
+}
+
 async function evaluateCondition(
   prisma: PrismaClient,
   projectId: string,
@@ -991,6 +1193,10 @@ async function evaluateCondition(
       return evaluateNoEventsCondition(prisma, projectId, condition);
     case "HEARTBEAT":
       return evaluateHeartbeatCondition(prisma, projectId, condition);
+    case "DEVICE_UNREACHABLE":
+      return evaluateDeviceUnreachableCondition(prisma, projectId, condition);
+    case "DEVICE_LATENCY":
+      return evaluateDeviceLatencyCondition(prisma, projectId, condition);
     default: {
       const _exhaustive: never = condition;
       return _exhaustive;
@@ -1000,10 +1206,14 @@ async function evaluateCondition(
 
 function hrefForHints(
   hints: Array<NonNullable<Extract<ConditionEvalResult, { ok: true }>["hrefHint"]>>,
-  eventName: string | null = null
+  eventName: string | null = null,
+  deviceId: string | null = null
 ): string {
   if (eventName && hints.length > 0 && hints.every((h) => h === "events")) {
     return `/dashboard/events?name=${encodeURIComponent(eventName)}`;
+  }
+  if (hints.length > 0 && hints.every((h) => h === "devices")) {
+    return deviceId ? `/dashboard/devices?device=${encodeURIComponent(deviceId)}` : "/dashboard/devices";
   }
   if (hints.includes("billing") && hints.every((h) => h === "billing")) {
     return "/dashboard/settings/billing";
@@ -1034,6 +1244,7 @@ async function evaluateAlertRule(
     NonNullable<Extract<ConditionEvalResult, { ok: true }>["hrefHint"]>
   > = [];
   let linkEventName: string | null = null;
+  let linkDeviceId: string | null = null;
 
   for (const condition of rule.conditions) {
     const result = await evaluateCondition(prisma, projectId, condition);
@@ -1041,6 +1252,7 @@ async function evaluateAlertRule(
     summaryParts.push(result.summary);
     if (result.hrefHint) hrefHints.push(result.hrefHint);
     if (result.eventName && !linkEventName) linkEventName = result.eventName;
+    if (result.deviceId && !linkDeviceId) linkDeviceId = result.deviceId;
   }
 
   const claimedAt = await tryClaimAlertRuleFire(
@@ -1058,7 +1270,7 @@ async function evaluateAlertRule(
       dedupeKey,
       title: rule.name,
       body: `${summaryParts.join("; ")}.`,
-      href: hrefForHints(hrefHints, linkEventName),
+      href: hrefForHints(hrefHints, linkEventName, linkDeviceId),
       destinations: resolveDestinationIds(rule.destinationIds),
     });
   } catch (e) {

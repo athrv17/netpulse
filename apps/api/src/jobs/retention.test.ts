@@ -61,6 +61,7 @@ function liveTx() {
       }),
     },
     errorGroup: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+    deviceSample: { deleteMany: vi.fn(async () => ({ count: 7 })), count: vi.fn(async () => 0) },
     $executeRaw: executeRaw,
   };
 }
@@ -128,6 +129,7 @@ describe("runRetentionSweep", () => {
       event: { deleteMany: vi.fn(async () => ({ count: 0 })) },
       session: { deleteMany: vi.fn(async () => ({ count: 0 })) },
       errorGroup: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+      deviceSample: { deleteMany: vi.fn(async () => ({ count: 0 })), count: vi.fn(async () => 0) },
       $executeRaw: executeRaw,
     };
     const prisma = {
@@ -166,6 +168,10 @@ describe("runRetentionSweep", () => {
       count: vi.fn(async () => 3),
       deleteMany: vi.fn(async () => ({ count: 99 })),
     };
+    const deviceSample = {
+      count: vi.fn(async () => 6),
+      deleteMany: vi.fn(async () => ({ count: 99 })),
+    };
     const queryRaw = vi.fn(async (query: unknown) => {
       const sql = sqlFromExecuteRaw(query);
       if (sql.includes("CheckIn")) return [{ count: 0n }];
@@ -179,6 +185,7 @@ describe("runRetentionSweep", () => {
       event,
       session,
       errorGroup,
+      deviceSample,
       $queryRaw: queryRaw,
       $executeRaw: executeRaw,
     };
@@ -199,7 +206,12 @@ describe("runRetentionSweep", () => {
       sessionsDeleted: 1,
       errorGroupsDeleted: 3,
       sourceMapsDeleted: 5,
+      deviceSamplesDeleted: 6,
     });
+    expect(deviceSample.count).toHaveBeenCalledWith({
+      where: { ts: { lt: new Date("2026-04-22T10:00:00.000Z") }, device: { project_id: "project-1" } },
+    });
+    expect(deviceSample.deleteMany).not.toHaveBeenCalled();
     expect(errorOccurrence.deleteMany).not.toHaveBeenCalled();
     expect(event.deleteMany).not.toHaveBeenCalled();
     expect(session.deleteMany).not.toHaveBeenCalled();
@@ -224,6 +236,10 @@ describe("runRetentionSweep", () => {
 
     expect(result.projectsProcessed).toBe(3);
     expect(result.projectsFailed).toBe(0);
+    expect(result.deviceSamplesDeleted).toBe(21);
+    expect(tx.deviceSample.deleteMany).toHaveBeenCalledWith({
+      where: { ts: { lt: expect.any(Date) }, device: { project_id: "project-a" } },
+    });
     expect(findMany).toHaveBeenCalledTimes(2);
     expect(findMany.mock.calls[0]?.[0]).toMatchObject({ take: 2, orderBy: { id: "asc" } });
     expect(findMany.mock.calls[0]?.[0].where).toEqual({ deleted_at: null });

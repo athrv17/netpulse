@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Device monitoring (Phase 2): `Device` and `DeviceSample` models, SNMP + latency poller with lease-based claiming (`pnpm --filter api device-poller`), device CRUD and sample/interface routes, agent push endpoint `POST /ingest/device-samples`, `DEVICE_UNREACHABLE` and `DEVICE_LATENCY` alert conditions, device sample retention, Devices dashboard page with latency chart. See docs/DEVICES.md.
+
 ## [0.1.0] - 2026-11-26
 
 ### Added

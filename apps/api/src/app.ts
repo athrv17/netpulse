@@ -1,5 +1,7 @@
 import { checkInManagementRoutes, checkInPingRoutes } from "./routes/checkins.js";
-import { redactCheckInSecrets } from "./lib/checkin-secrets.js";
+import { deviceRoutes } from "./routes/devices.js";
+import { deviceIngestRoutes } from "./routes/device-ingest.js";
+import { redactSecrets } from "./lib/checkin-secrets.js";
 import { signupStatsRoutes } from "./routes/signup-stats.js";
 import cors, { type FastifyCorsOptionsDelegateCallback } from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
@@ -44,11 +46,11 @@ export async function createApp(): Promise<FastifyInstance> {
   const app = Fastify({
     logger: isTest ? false : {
       serializers: {
-        req(request) { return { method: request.method, url: redactCheckInSecrets(request.url ?? ""), id: request.id }; },
-        err(error) { return { type: error.name, message: redactCheckInSecrets(error.message ?? ""), stack: redactCheckInSecrets(error.stack ?? "") }; },
+        req(request) { return { method: request.method, url: redactSecrets(request.url ?? ""), id: request.id }; },
+        err(error) { return { type: error.name, message: redactSecrets(error.message ?? ""), stack: redactSecrets(error.stack ?? "") }; },
       },
       // Filter the serialized line too, including arbitrary log fields/messages.
-      stream: { write(line) { process.stdout.write(redactCheckInSecrets(line)); } },
+      stream: { write(line) { process.stdout.write(redactSecrets(line)); } },
     },
     bodyLimit: PAYLOAD_LIMIT,
     genReqId,
@@ -108,6 +110,7 @@ export async function createApp(): Promise<FastifyInstance> {
         keyGenerator: ingestKeyGenerator,
       });
       await f.register(ingestRoutes);
+      await f.register(deviceIngestRoutes);
     },
     { prefix: "/ingest" }
   );
@@ -153,6 +156,7 @@ export async function createApp(): Promise<FastifyInstance> {
       await f.register(apiRoutes);
       await f.register(projectDashboardRoutes);
       await f.register(checkInManagementRoutes);
+      await f.register(deviceRoutes);
       await f.register(briefRoutes);
       await f.register(mcpTokenRoutes);
       await f.register(billingRoutes);

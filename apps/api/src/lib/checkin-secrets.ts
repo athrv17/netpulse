@@ -84,3 +84,18 @@ export function redactCheckInSecrets(text: string): string {
   return text.replace(/ttc_[a-zA-Z0-9_%.-]+/g, "[redacted]")
     .replace(/(\/checkin\/)[^\s/?#"<>]+/gi, "$1[redacted]");
 }
+
+/** Generic secret-at-rest helpers (same key ring as check-in tokens). Used for SNMP credentials. */
+export function encryptSecret(plaintext: string): string {
+  return encryptWith(currentKey(), plaintext);
+}
+export function decryptSecret(encrypted: string): string {
+  return decryptCheckInSecret(encrypted);
+}
+/** Strip SNMP credentials that could leak through probe error text. */
+export function redactSnmpSecrets(text: string): string {
+  return text.replace(/\b(community|authKey|privKey|auth_key|priv_key)=([^\s&"']+)/gi, "$1=[redacted]");
+}
+export function redactSecrets(text: string): string {
+  return redactSnmpSecrets(redactCheckInSecrets(text));
+}

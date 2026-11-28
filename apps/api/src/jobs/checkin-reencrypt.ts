@@ -1,15 +1,15 @@
 /**
- * Re-encrypt CheckInMonitor.token_encrypted with the current CHECKIN_ENCRYPTION_KEY.
- * Idempotent: rows already on the current key are skipped. Logs counts only.
+ * Re-encrypt CheckInMonitor.token_encrypted and Device.snmp_secret_encrypted with the current
+ * CHECKIN_ENCRYPTION_KEY. Idempotent: rows already on the current key are skipped. Logs counts only.
  */
 import type { PrismaClient } from "@prisma/client";
-import { checkInTokenHash, decryptCheckInSecret, encryptCheckInToken, isEncryptedWithCurrentKey } from "../lib/checkin-secrets.js";
+import { checkInTokenHash, decryptCheckInSecret, decryptSecret, encryptCheckInToken, encryptSecret, isEncryptedWithCurrentKey } from "../lib/checkin-secrets.js";
 
 export type CheckInReencryptResult = {
   dryRun: boolean; scanned: number; alreadyCurrent: number; reencrypted: number; failed: number;
 };
 
-type Db = Pick<PrismaClient, "checkInMonitor">;
+type Db = Pick<PrismaClient, "checkInMonitor"> & Partial<Pick<PrismaClient, "device">>;
 
 export function parseCheckInReencryptArgs(argv: string[]): { apply: boolean; batchSize: number; help: boolean; error?: string } {
   let apply = false, batchSize = 200, help = false;
@@ -62,5 +62,39 @@ export async function runCheckInReencrypt(db: Db, opts: { apply?: boolean; batch
     cursor = rows[rows.length - 1].id;
     if (rows.length < batchSize) break;
   }
+  if (db.device) await reencryptDevices(db.device, apply, batchSize, result);
   return result;
+}
+
+async function reencryptDevices(device: PrismaClient["device"], apply: boolean, batchSize: number, result: CheckInReencryptResult): Promise<void> {
+  let cursor: string | undefined;
+  for (;;) {
+    const rows = await device.findMany({
+      select: { id: true, snmp_secret_encrypted: true },
+      orderBy: { id: "asc" }, take: batchSize,
+      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+    });
+    if (rows.length === 0) break;
+    for (const row of rows) {
+      result.scanned++;
+      if (isEncryptedWithCurrentKey(row.snmp_secret_encrypted)) {
+        try { decryptSecret(row.snmp_secret_encrypted); result.alreadyCurrent++; } catch { result.failed++; }
+        continue;
+      }
+      let plaintext: string;
+      try { plaintext = decryptSecret(row.snmp_secret_encrypted); } catch { result.failed++; continue; }
+      if (apply) {
+        // Compare-and-set so a concurrent credential edit is never overwritten.
+        const updated = await device.updateMany({
+          where: { id: row.id, snmp_secret_encrypted: row.snmp_secret_encrypted },
+          data: { snmp_secret_encrypted: encryptSecret(plaintext) },
+        });
+        if (updated.count === 1) result.reencrypted++;
+      } else {
+        result.reencrypted++;
+      }
+    }
+    cursor = rows[rows.length - 1].id;
+    if (rows.length < batchSize) break;
+  }
 }
