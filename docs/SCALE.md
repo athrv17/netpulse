@@ -46,6 +46,11 @@ pnpm --filter api seed:load-devices                        # writes load/devices
 k6 run --env API_URL=http://localhost:8080 --env API_KEY=... --env DURATION=3m load/k6-devices.js
 ```
 
+Two pitfalls met while producing the numbers:
+
+- Point `DATABASE_URL` at `127.0.0.1`, not `localhost`. Node resolves `localhost` to `::1` first; when Postgres listened only on IPv4 the poller's reconnect after a pool recycle hung in `SYN_SENT` and every tick failed with "Unable to start a transaction in the given time". Alternatively start Postgres with `listen_addresses=127.0.0.1,::1`.
+- Do not restart an API instance right before a measured run. Nginx marks a refused upstream down for 10 s and answers `502 no live upstreams` meanwhile; the first baseline attempt had 13 such requests and was discarded.
+
 ## Results (2026-11-28, one laptop: Postgres 16.6, Redis 5.0.14, Node 24, k6 2.4)
 
 Both runs: 10,000 devices, 100 samples per request, 3.33 requests/s, through Nginx to two API instances. Same machine also ran Postgres, Redis, the writer, the poller and k6 itself, so absolute numbers are conservative.
