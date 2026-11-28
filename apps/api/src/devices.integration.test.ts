@@ -58,10 +58,19 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION_TESTS !== "true")("devices databa
     expect(row.snmp_secret_encrypted.startsWith("v1.")).toBe(true);
     expect(row.snmp_secret_encrypted).not.toContain("public");
     expect(row.next_poll_at).not.toBeNull();
+    // Poller status comes from the shared heartbeat row, so set it explicitly: a developer's live poller
+    // against the same database must not change the outcome.
+    const pollerJob = "device-poller";
+    const stale = new Date(Date.now() - 24 * 3600_000);
+    await prisma.scheduledJobHeartbeat.upsert({ where: { job: pollerJob }, create: { job: pollerJob, last_ok_at: stale }, update: { last_ok_at: stale } });
     const list = await app.inject({ url: "/api/project/devices", headers: headers(ownerSession) });
     expect(list.json().devices).toHaveLength(1);
     expect(list.json().canEdit).toBe(true);
     expect(list.json().poller).toBe("unavailable");
+    const fresh = new Date();
+    await prisma.scheduledJobHeartbeat.upsert({ where: { job: pollerJob }, create: { job: pollerJob, last_ok_at: fresh }, update: { last_ok_at: fresh } });
+    const live = await app.inject({ url: "/api/project/devices", headers: headers(ownerSession) });
+    expect(live.json().poller).toBe("ok");
   });
 
   it("viewers can read but not write", async () => {
