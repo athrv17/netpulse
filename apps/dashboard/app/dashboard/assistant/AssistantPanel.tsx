@@ -24,6 +24,11 @@ type ToolPart = {
   errorText?: string;
 };
 
+/** True when the scroll position is within `slack` px of the bottom (the reader is following the stream). */
+export function isNearBottom(el: { scrollTop: number; scrollHeight: number; clientHeight: number }, slack = 80): boolean {
+  return el.scrollHeight - el.scrollTop - el.clientHeight <= slack;
+}
+
 export function toolNameOf(part: { type: string }): string | null {
   return part.type.startsWith("tool-") ? part.type.slice("tool-".length) : null;
 }
@@ -87,19 +92,36 @@ export function AssistantPanel({ status, api = "/api/ai/chat" }: { status: AiSta
   const transportRef = useRef(new DefaultChatTransport({ api }));
   const { messages, sendMessage, status: chatStatus, error, stop, setMessages } = useChat({ transport: transportRef.current });
   const bottomRef = useRef<HTMLDivElement>(null);
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  // Follow the stream only while the reader is already at the bottom; scrolling up to re-read
+  // an earlier answer must not be yanked back on every token.
+  const stickToBottomRef = useRef(true);
   const busy = chatStatus === "submitted" || chatStatus === "streaming";
 
   useEffect(() => {
+    if (!stickToBottomRef.current) return;
     const el = bottomRef.current;
     if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "end" });
   }, [messages]);
+
+  function onTranscriptScroll() {
+    const el = transcriptRef.current;
+    if (!el) return;
+    stickToBottomRef.current = isNearBottom(el);
+  }
+
+  function ask(text: string) {
+    // A new question always jumps to the bottom so the reader sees the reply start.
+    stickToBottomRef.current = true;
+    void sendMessage({ text });
+  }
 
   function submit(e?: FormEvent) {
     e?.preventDefault();
     const text = input.trim();
     if (!text || busy || !status.configured) return;
     setInput("");
-    void sendMessage({ text });
+    ask(text);
   }
 
   return (
@@ -126,13 +148,13 @@ export function AssistantPanel({ status, api = "/api/ai/chat" }: { status: AiSta
           See <Link className="underline" href="/docs">docs</Link>.
         </p>
       )}
-      <div className="flex-1 space-y-3 overflow-y-auto rounded border border-border p-4" data-testid="transcript">
+      <div ref={transcriptRef} onScroll={onTranscriptScroll} className="flex-1 space-y-3 overflow-y-auto rounded border border-border p-4" data-testid="transcript">
         {messages.length === 0 && (
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Try one of these:</p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTED_PROMPTS.map((prompt) => (
-                <button key={prompt} type="button" className={`${buttonClass} text-sm`} disabled={busy || !status.configured} onClick={() => { setInput(""); void sendMessage({ text: prompt }); }}>
+                <button key={prompt} type="button" className={`${buttonClass} text-sm`} disabled={busy || !status.configured} onClick={() => { setInput(""); ask(prompt); }}>
                   {prompt}
                 </button>
               ))}

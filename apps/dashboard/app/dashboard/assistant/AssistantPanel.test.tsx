@@ -8,7 +8,7 @@ vi.mock("@ai-sdk/react", () => ({
   useChat: () => ({ messages: chat.state.messages, status: chat.state.status, error: chat.state.error, sendMessage: chat.sendMessage, stop: chat.stop, setMessages: chat.setMessages }),
 }));
 vi.mock("../devices/DeviceSparkline", () => ({ DeviceSparkline: ({ deviceId }: { deviceId: string }) => <div data-testid="device-sparkline">chart:{deviceId}</div> }));
-import { AssistantPanel, describeToolCall, SUGGESTED_PROMPTS, toolNameOf } from "./AssistantPanel";
+import { AssistantPanel, describeToolCall, isNearBottom, SUGGESTED_PROMPTS, toolNameOf } from "./AssistantPanel";
 
 const ready = { configured: true, model: "qwen2.5:7b", provider: "127.0.0.1:11434", anomalyScan: "ok" as const };
 
@@ -72,6 +72,32 @@ describe("AssistantPanel", () => {
     expect(screen.getByRole("alert").textContent).toContain("upstream 503");
     fireEvent.click(screen.getByText("Clear"));
     expect(chat.setMessages).toHaveBeenCalledWith([]);
+  });
+
+  it("only follows the stream while the reader is at the bottom", () => {
+    expect(isNearBottom({ scrollTop: 920, scrollHeight: 1000, clientHeight: 80 })).toBe(true);
+    expect(isNearBottom({ scrollTop: 900, scrollHeight: 1000, clientHeight: 80 })).toBe(true);
+    expect(isNearBottom({ scrollTop: 100, scrollHeight: 1000, clientHeight: 80 })).toBe(false);
+    chat.state.messages = [{ id: "u1", role: "user", parts: [{ type: "text", text: "hi" }] }];
+    const { rerender } = render(<AssistantPanel status={ready} />);
+    const transcript = screen.getByTestId("transcript");
+    const scrolled: string[] = [];
+    Object.defineProperty(transcript, "scrollHeight", { value: 1000, configurable: true });
+    Object.defineProperty(transcript, "clientHeight", { value: 80, configurable: true });
+    const bottom = transcript.lastElementChild as HTMLElement;
+    bottom.scrollIntoView = () => { scrolled.push("bottom"); };
+    // Reader scrolls up: streaming updates must not pull them back.
+    transcript.scrollTop = 100;
+    fireEvent.scroll(transcript);
+    chat.state.messages = [...chat.state.messages, { id: "a1", role: "assistant", parts: [{ type: "text", text: "streaming…" }] }];
+    rerender(<AssistantPanel status={ready} />);
+    expect(scrolled).toEqual([]);
+    // Reader returns to the bottom: following resumes on the next change.
+    transcript.scrollTop = 920;
+    fireEvent.scroll(transcript);
+    chat.state.messages = [...chat.state.messages, { id: "a2", role: "assistant", parts: [{ type: "text", text: "more" }] }];
+    rerender(<AssistantPanel status={ready} />);
+    expect(scrolled.length).toBeGreaterThan(0);
   });
 
   it("tool helpers", () => {
